@@ -7,5 +7,5 @@ PyQt5, Numpy, Pandas, Matplotlib, python-ternary
 
 To run the program:
 ```
-python AutoEQ36.py
+python Auto_EQ36.py
 ```
