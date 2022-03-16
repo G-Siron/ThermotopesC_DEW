@@ -13,6 +13,7 @@ import itertools
 
 # Import all python files
 import Auto_FR_EQ36
+import Auto_ter_EQ36
 import EQ36_Automate_Layout
 import EQ6_species_list_2
 import EQ6_species_list_Mode2
@@ -102,7 +103,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
     def __init__(self):
         super(self.__class__, self).__init__()
         self.setupUi(self)
+        # Select the folder in which to read the EQ6 output and tab files
         self.pushButton_folder_EQ6_outputs.clicked.connect(self.folder_browse_EQ6_outputs)  # Specify the folder where the outputs of EQ6 are located
+        
+        # Fluid-rock ratios tab signals
         self.lineEdit_selection_run.editingFinished.connect(self.Run_selection)  # Select which run do you want to display
         self.pushButton_plot.clicked.connect(self.Plot_EQ6)  # Display the matplotlib window with the plot
         self.comboBox_nb_variables.activated.connect(self.nb_variables)
@@ -115,6 +119,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
         self.plot_mode = 1  # Default plot mode for comparison of different fluid-rock ratios
         self.nb_variables_to_plot = 1 # Default number of variable to plot for mode 1 of comparison of different fluid-rock ratios
         self.logzi_to_plot = -1  # Default value for the logzi to plot for Mode 2
+
+        # Ternary tab signals
+        self.comboBox_variable_plot1.activated.connect(self.var_plot1)
+        self.comboBox_variable_plot2.activated.connect(self.var_plot2)
+        self.comboBox_logzi_plot1.activated.connect(self.logzi_plot1)
+        self.comboBox_logzi_plot2.activated.connect(self.logzi_plot2)
 
     def folder_browse_EQ6_outputs(self):
         """ Path for the folder where EQ6 outputs files are located """
@@ -619,14 +629,24 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.actionQuit.triggered.connect(self.close_application)
         self.tabAutomate.currentChanged.connect(self.Run_type)
         self.actionEQ6_Figure.triggered.connect(self.EQ6_species)
+
+        # Signals for fluid-rock ratios tab
         self.pushButton_FR_folder_EQ3.clicked.connect(self.folder_browse_FR_EQ3)
         self.pushButton_FR_folder_EQ6.clicked.connect(self.folder_browse_FR_EQ6)
-        self.pushButton_ternary_folder_EQ3.clicked.connect(self.folder_browse_ternary_EQ3)
-        self.pushButton_ternary_folder_EQ6.clicked.connect(self.folder_browse_ternary_EQ6)
         self.pushButton_FR_run.clicked.connect(self.Run_FR)
         self.lineEdit_FR_current_ratio.editingFinished.connect(self.def_initial_ratio_FR)
         self.lineEdit_FR_high_ratio.editingFinished.connect(self.def_high_ratio_FR)
         self.lineEdit_FR_nb_ratios.editingFinished.connect(self.def_nb_ratios_FR)
+
+        # Signals for ternary tab
+        self.pushButton_ternary_folder_EQ3.clicked.connect(self.folder_browse_ter_EQ3)
+        self.pushButton_ternary_folder_EQ6.clicked.connect(self.folder_browse_ter_EQ6)
+        self.comboBox_min1_name.activated.connect(self.def_min1_ter)
+        self.comboBox_min2_name.activated.connect(self.def_min2_ter)
+        self.comboBox_min3_name.activated.connect(self.def_min3_ter)
+        self.lineEdit_ternary_FR.editingFinished.connect(self.def_ternary_ratio_FR)
+        self.comboBox_resolution_ter.activated.connect(self.def_resolution_ter)
+        self.pushButton_ternary_run.clicked.connect(self.Run_ter)
 
 
     def close_application(self):
@@ -652,16 +672,33 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             Run_type_value = 3
 
     def folder_browse_FR_EQ3(self):
+        # Get the path for the EQ3 folder for fluid-rock ratios mode
         self.path_folder_FR_EQ3 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for fluid/rock ratio batches
 
     def folder_browse_FR_EQ6(self):
+        # Get the path for the EQ6 folder for fluid-rock ratios mode
         self.path_folder_FR_EQ6 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for fluid/rock ratio batches
 
-    def folder_browse_ternary_EQ3(self):
+    def folder_browse_ter_EQ3(self):
+        # Get the path for the EQ3 folder for ternary mode
         self.path_folder_ternary_EQ3 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for ternary composition batches
 
-    def folder_browse_ternary_EQ6(self):
+    def folder_browse_ter_EQ6(self):
+        # Get the path for the EQ6 folder for ternary mode
         self.path_folder_ternary_EQ6 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for ternary composition batches
+
+        # Get the name of the minerals from the input fil to populate the comboboxes
+        input_eq6 = open(self.path_folder_ternary_EQ6 + '/input', 'r')
+        mineral_names = []
+        for num, line in enumerate(input_eq6, 1):
+            if 'reactant=' in line:
+                mineral_names.append(line.split(' ')[3].strip('\n'))
+
+        # Populate the comboboxes with the minerals names
+        for i in range(len(mineral_names)):
+            self.comboBox_min1_name.addItem(mineral_names[i])
+            self.comboBox_min2_name.addItem(mineral_names[i])
+            self.comboBox_min3_name.addItem(mineral_names[i])
 
     def def_initial_ratio_FR(self):
         current_ratio_str = self.lineEdit_FR_current_ratio.text()
@@ -675,12 +712,45 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         nb_ratios_str = self.lineEdit_FR_nb_ratios.text()
         self.nb_ratios = int(nb_ratios_str)
 
+    def def_min1_ter(self, name1_arg):
+        self.min1 = None
+        self.min1 = self.comboBox_min1_name.itemText(name1_arg)
+
+    def def_min2_ter(self, name2_arg):
+        self.min2 = None
+        self.min2 = self.comboBox_min2_name.itemText(name2_arg)
+
+    def def_min3_ter(self, name3_arg):
+        self.min3 = None
+        self.min3 = self.comboBox_min3_name.itemText(name3_arg)
+
+    def def_ternary_ratio_FR(self):
+        ter_ratio_str = self.lineEdit_FR_nb_ratios.text()
+        self.ter_FR_ratio = float(ter_ratio_str)
+
+    def def_resolution_ter(self, res_index):
+        if self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 1 (10%)':
+            self.resolution = 1
+        elif self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 2 (5%)':
+            self.resolution = 2
+        elif self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 3 (2.5%)':
+            self.resolution = 3
+
     def Run_FR(self):
         """ Launch the script that automatize the batch run of EQ3-6 with different fluid/rock ratios """
         Auto_FR_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6, self.nb_ratios, self.current_ratio, self.high_ratio)
 
+    def Run_ter(self):
+        """ Launch the script that automatize the batch run of EQ3-6 with different ternary compositions """
+
+        # Assemble the mineral names into a list
+        self.minerals_ter = [self.min1, self.min2, self.min3]
+
+        # Execute the computation
+        Auto_ter_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6, self.resolution, self.ter_FR_ratio, self.minerals_ter)
+
     def EQ6_species(self):
-        """ Launch the window with the checkboxes to plot the outputs of EQ6 """
+        """ Launch the window to plot the outputs of EQ6 """
         self.EQ6_species = EQ6_species_Window()
         self.EQ6_species.show()
 
