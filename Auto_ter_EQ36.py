@@ -345,13 +345,13 @@ def create_inputs_EQ6(ternary_pts):
                 lines_moles.append(columns_new)
 
     file_EQ6_out = open('input', 'w+')
+    j = 0
     for i in range(len(input_EQ6)):
-        for j in range(len(lines_moles)):
-            if 'morr=' in input_EQ6[i]:
-                file_EQ6_out.write(lines_moles[j])
-            else:
-                if j == 0 :
-                    file_EQ6_out.write(input_EQ6[i])
+        if 'morr=' in input_EQ6[i]:
+            file_EQ6_out.write(lines_moles[j])
+            j += 1
+        else:
+            file_EQ6_out.write(input_EQ6[i])
     file_EQ6_out.close()
 
     
@@ -421,12 +421,4 @@ def run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
         os.system("mv input input_" + str(i))
 
     run_EQ6(iterations)
-    Proportions.to_csv('List_proportions.csv', index=False)
-
-if __name__ == '__main__':
-    run_batches(
-        '/Users/guillaumesiron/Python_scripts/EQ3-6/EQ3run/',
-        '/Users/guillaumesiron/Python_scripts/EQ3-6/EQ6run/',
-        1,
-        1,
-        ['OLIVINE(SS)','ORTHOPYROXENE(SS)','CLINOPYROXENE(SS)'])
+    Actual_prop.to_csv('List_proportions.csv', index=False)
