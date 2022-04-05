@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-import itertools
+# import itertools
 import os
 
 
@@ -58,7 +58,6 @@ def modify_EQ6_input(path_folder_EQ6, EQ3_fluid):
     
 
 def EQ6_input_data():
-# def EQ6_input_data(path_folder_EQ6):
     """ Get:
     - the number of minerals, nb_min
     - the name of the solid solutions, solid_sol
@@ -136,7 +135,6 @@ def EQ6_input_data():
     return data
 
 def EQ6_output_data(data):
-# def EQ6_output_data(data, path_folder_EQ6):
     """ Reads the test output to get the moles, grams and volume for each end-member or minerals"""
 
     # Store the all output file in a list and then determine where the grand summary of phases is
@@ -339,7 +337,7 @@ def create_inputs_EQ6(ternary_pts):
             if ternary_pts['Minerals'].iloc[j] in input_EQ6[i]:
                 line = input_EQ6[i+2].strip()
                 columns = line.split(' ')
-                str_new_mole = "%.3f" %(ternary_pts['Moles'].iloc[j])
+                str_new_mole = "%.2f" %(ternary_pts['Moles'].iloc[j])
                 columns[6] = str_new_mole
                 columns_new = str('      ') + ' '.join(columns) + str('\n')
                 lines_moles.append(columns_new)
@@ -356,7 +354,7 @@ def create_inputs_EQ6(ternary_pts):
 
     
 
-def run_EQ6(nb_comp):
+def Run_EQ6(nb_comp):
     """ Iterates through EQ6 inputs with differrent fluid/rock ratios """
     for i in nb_comp:
         os.system("mv input_" + str(i) + " input")
@@ -370,7 +368,7 @@ def run_EQ6(nb_comp):
     os.system("mv input_temp input")
 
 
-def run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
+def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
 
     # Run EQ3 in the correcct folder
     run_EQ3(path_EQ3)
@@ -420,5 +418,5 @@ def run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
         create_inputs_EQ6(Data_4)
         os.system("mv input input_" + str(i))
 
-    run_EQ6(iterations)
-    Actual_prop.to_csv('List_proportions.csv', index=False)
+    Run_EQ6(iterations)
+    Proportions.to_csv('EQ6_outputs/List_proportions.csv', index=False)
