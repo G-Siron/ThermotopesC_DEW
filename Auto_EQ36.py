@@ -2,20 +2,21 @@ from PyQt5.QtWidgets import QApplication, QMainWindow, QFileDialog, QMessageBox,
 from PyQt5.QtCore import Qt, QRect, QCoreApplication
 import sys
 import matplotlib
-matplotlib.use('Qt5Agg') 
+matplotlib.use('Qt5Agg')
 import numpy as np
 import matplotlib.pyplot as plt
-from mpl_toolkits import mplot3d
-from matplotlib import cm
+# from mpl_toolkits import mplot3d
 import pandas as pd
-import itertools
+import ternary
+import time
+import tqdm
 
 
 # Import all python files
 import Auto_FR_EQ36
 import Auto_ter_EQ36
 import EQ36_Automate_Layout
-import EQ6_species_list_2
+import EQ6_species_list
 import EQ6_species_list_Mode2
 import eq6_output
 
@@ -98,7 +99,7 @@ class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
             self.verticalLayout_elements_Mode2.addWidget(self.checkBox_elements)
 
 
-class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
+class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     """Class to show the list of species from teh EQ6 run"""
     def __init__(self):
         super(self.__class__, self).__init__()
@@ -121,10 +122,171 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
         self.logzi_to_plot = -1  # Default value for the logzi to plot for Mode 2
 
         # Ternary tab signals
-        self.comboBox_variable_plot1.activated.connect(self.var_plot1)
-        self.comboBox_variable_plot2.activated.connect(self.var_plot2)
-        self.comboBox_logzi_plot1.activated.connect(self.logzi_plot1)
-        self.comboBox_logzi_plot2.activated.connect(self.logzi_plot2)
+        self.pushButton_read.clicked.connect(self.Read_EQ6_outputs)
+        self.comboBox_type_variables_ter.activated.connect(self.Vartype)
+        self.comboBox_logzi_ter.activated.connect(self.Plotlogzi)
+        self.comboBox_var_ter.activated.connect(self.GetVar)
+
+    def Vartype(self, type_index):
+        self.comboBox_var_ter.clear()
+        if self.comboBox_type_variables_ter.itemText(type_index) == "Aqueous species":
+            self.PopulateAqueous()
+            self.variable = 1
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'Minerals':
+            self.PopulateMinerals()
+            self.variable = 2
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'Solid solution proportion':
+            self.PopulateSolidSol()
+            self.variable = 3
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'pH':
+            self.variable = 4
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'fO2':
+            self.variable = 5
+
+    def PopulateAqueous(self):
+        # Populate the combobox with the aqueous species names
+        for i in range(len(self.species_concs_to_show.columns)):
+            self.comboBox_var_ter.addItem(self.species_concs_to_show.columns[i])
+
+    def PopulateMinerals(self):
+        # Populate the combobox with the mineral names
+        for i in range(len(self.reactants_to_show.columns)):
+            self.comboBox_var_ter.addItem(self.reactants_to_show.columns[i])
+
+    def PopulateSolidSol(self):
+        # Populate the combobox with the solid solution names
+        for i in range(len(self.solid_solutions_to_show.columns)):
+            self.comboBox_var_ter.addItem(self.solid_solutions_to_show.columns[i])
+
+    def GetVar(self, name_arg):
+        # Get the logzi to plot
+        self.var_to_plot= self.comboBox_var_ter.itemText(name_arg)
+
+    def Plotlogzi(self, logzi_index):
+    # Get the selected variable name to plot
+        self.logzi_to_plot = self.comboBox_logzi_ter.itemText(logzi_index)
+
+    def Read_EQ6_outputs(self):
+        """ Read the tab and output files from the folder """
+        self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_proportions.csv')
+        # self.df = self.df.head(10)
+        self.runs = self.df['Run #']
+
+        # Get the correct names for each corner
+        self.name_A = self.df.columns[1]
+        self.name_B = self.df.columns[2]
+        self.name_C = self.df.columns[3]
+
+        # Get the ternary coordinates
+        self.A = self.df[self.name_A]
+        self.B = self.df[self.name_B]
+        self.C = self.df[self.name_C]
+
+        # Creates the ternary points
+        self.points = []
+        for i in range(len(self.A)):
+            self.points.append([self.A[i],self.B[i],self.C[i]])
+
+        # List of compositional variables
+        self.reactants_tot = []                 # Minerals (both reactants and products)
+        self.solid_solutions_tot = []           # Solid solution proportions
+        self.species_concs_tot = []             # Aqueous species log conc
+        self.elements_tot = []                  # Dissolved elements
+        self.solids_tot = []                    # Created and destroyed solids
+        self.pH_to_show = []                    # pH
+        self.fO2_to_show = []                   # fO2
+        for i in range(len(self.A)):
+            print(i)
+            Advance = 100 * i / len(self.runs)
+            self.progressBar_read.setValue(int(Advance))
+            float_i = float(i)
+            self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
+                                                       output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
+            self.minerals = self.output.minerals
+            self.solid_solutions = self.output.solid_solutions
+            self.elements = self.output.elements
+            self.species_concs = self.output.species_concs
+            self.reactants = self.output.destroyed_reactants
+            self.reactants = self.reactants.drop(['time, d'], axis=1)
+            self.reactants = self.reactants.drop(['log days'], axis=1)
+
+            # Look at the minerals and reactants index to see which logzi might be missing each ones
+            missing_in_minerals = set(self.reactants.index.tolist()).difference(self.minerals.index.tolist())
+            missing_in_reactants = set(self.minerals.index.tolist()).difference(self.reactants.index.tolist())
+
+            # Adds the missing products in the reactants dataframe
+            if len(missing_in_reactants) > 0:
+                serie_reactants = np.zeros([len(missing_in_reactants),len(self.reactants.columns)])
+                adding_reactants = pd.DataFrame(serie_reactants, columns=self.reactants.columns, index=missing_in_reactants)
+                self.reactants = self.reactants.append(adding_reactants)
+
+            # Adds the missing reactants in the products dataframe
+            if len(missing_in_minerals) > 0:
+                serie_minerals = np.zeros([len(missing_in_minerals),len(self.minerals.columns)])
+                adding_minerals = pd.DataFrame(serie_minerals, columns=self.minerals.columns, index=missing_in_minerals)
+                self.minerals = pd.concat([self.minerals,adding_minerals])
+
+            # Sort both dataframes
+            self.minerals = self.minerals.sort_index()
+            self.reactants = self.reactants.sort_index()
+
+            # Rename the reactants and products
+            for i in self.reactants.columns:
+                new_names = str(i) + ' reactants'
+                self.reactants.rename(columns={i : new_names}, inplace=True)
+            for i in self.minerals.columns:
+                i_new = " ".join([str(i),'products'])
+                self.minerals.rename(columns={i : i_new}, inplace=True)
+                print(i_new)
+                print(len(self.reactants))
+                print(len(self.minerals))
+                self.reactants[i_new] = self.minerals[i_new].values # Adds the renamed products to the reactants dataframe
+            self.solids = self.output.created_and_destroyed
+            self.logzi = np.array(self.output.table_pH.index)
+            self.pH = np.array(self.output.pH)
+            self.T = np.array(self.output.T)
+            self.fO2 = np.array(self.output.fO2)
+
+            # select the aqueous species that have concentrations above 10E-5
+            self.species_concs_show = self.species_concs
+            col_keep = []
+            for m in self.species_concs_show.columns:
+                self.species_concs_show.loc[self.species_concs_show[m] >= -5, m + 'thh'] = 'True'
+                self.species_concs_show.loc[self.species_concs_show[m] < -5, m + 'thh'] = 'False'
+                for i in self.species_concs_show[m + 'thh']:
+                    if i == 'True':
+                        col_keep.append(m)
+            col_keep = list(dict.fromkeys(col_keep))
+            self.species_concs_show = self.species_concs_show[col_keep]
+
+            self.reactants_tot.append(self.reactants.iloc[[0, self.logzi_to_plot]])
+            self.solid_solutions_tot.append(self.solid_solutions.iloc[[0, self.logzi_to_plot]])
+            self.species_concs_tot.append(self.species_concs_show.iloc[[0, self.logzi_to_plot]])
+            self.elements_tot.append(self.elements.iloc[[0, self.logzi_to_plot]])
+            self.solids_tot.append(self.solids.iloc[[0, self.logzi_to_plot]])
+            if float_i == 0:
+                self.pH_to_show.append(self.pH[self.logzi_to_plot])
+                self.fO2_to_show.append(self.fO2[self.logzi_to_plot])
+            elif float_i > 0:
+                self.pH_to_show.append(self.pH[self.logzi_to_plot])
+                self.fO2_to_show.append(self.fO2[self.logzi_to_plot])
+
+        # Concatenate the dataframe from each runs into a single dataframe
+        self.reactants_to_show = pd.concat(self.reactants_tot)
+        self.solid_solutions_to_show = pd.concat(self.solid_solutions_tot)
+        self.species_concs_to_show = pd.concat(self.species_concs_tot)
+        self.elements_to_show = pd.concat(self.elements_tot)
+        self.solids_to_show = pd.concat(self.solids_tot)
+
+        # Drops the first reaction progress
+        self.reactants_to_show = self.reactants_to_show.drop(index=-999)
+        self.solid_solutions_to_show = self.solid_solutions_to_show.drop(index=-999)
+        self.species_concs_to_show = self.species_concs_to_show.drop(index=-999)
+        self.elements_to_show = self.elements_to_show.drop(index=-999)
+        self.solids_to_show = self.solids_to_show.drop(index=-999)
+        print(self.pH_to_show)
+        print(self.fO2_to_show)
+
 
     def folder_browse_EQ6_outputs(self):
         """ Path for the folder where EQ6 outputs files are located """
@@ -337,13 +499,15 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
         self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
         self.runs = self.df['Run #']
         self.FR_ratios = self.df['Fluid-rock ratios']
-        self.reactants_tot = []
-        self.solid_solutions_tot = []
-        self.species_concs_tot = []
-        self.elements_tot = []
-        self.solids_tot = []
-        self.pH_to_show = []
-        self.fO2_to_show = []
+
+        # List of compositional variables
+        self.reactants_tot = []                 # Minerals (both reactants and products)
+        self.solid_solutions_tot = []           # Solid solution proportions
+        self.species_concs_tot = []             # Aqueous species log conc
+        self.elements_tot = []                  # Dissolved elements
+        self.solids_tot = []                    # Created and destroyed solids
+        self.pH_to_show = []                    # pH
+        self.fO2_to_show = []                   # fO2
         for i in self.runs:
             float_i = float(i)
             self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
@@ -425,6 +589,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
     def Plot_EQ6(self):
         """ Generates the plot """
 
+        # Single fluid-rock ratio plotting section
         if self.tabWidget.currentIndex() == 0:
             # Select which minerals, solid solutions and species to plot by looking at the checkboxes checked
             self.checked_minerals_list = []
@@ -492,7 +657,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
             axes[1].set_ylabel(r"$f_{O2}$")
             axes[1].set_xlabel('Log reaction progress (logzi)')
             fig3.tight_layout()
-        
+
+        # Fluid-rock comparison plotting section
         elif self.tabWidget.currentIndex() == 1:
             # Reads the .csv file to link run numbers and actual fluid-rock ratios
             self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
@@ -604,7 +770,57 @@ class EQ6_species_Window(QWidget, EQ6_species_list_2.Ui_Form):
                 axis[1].set_xlabel('Fluid-rock ratio')
                 fig2.tight_layout()
 
-        plt.show()
+        # Ternary plot
+        if self.tabWidget.currentIndex() == 2:
+
+            if self.variable == 1:
+                self.to_plot = self.species_concs_to_show[self.var_to_plot].values
+            elif self.variable == 2:
+                self.to_plot = self.reactants_to_show[self.var_to_plot].values
+            elif self.variable == 3:
+                self.to_plot = self.solid_solutions_to_show[self.var_to_plot].values
+            elif self.variable == 4:
+                self.to_plot = self.pH_to_show
+            elif self.variable == 5:
+                self.to_plot = self.fO2_to_show
+
+            self.min_plot = np.min(self.to_plot)
+            self.max_plot = np.max(self.to_plot)
+            self.amplitude = self.max_plot - self.min_plot
+
+            # Normalization of the variable
+            self.tt = []
+            for i in range (len(self.to_plot)):
+                self.tt.append(self.to_plot[i]- self.min_plot/self.amplitude)
+
+            ## Boundary and Gridlines
+            scale = 100
+            figure, tax = ternary.figure(scale=scale)
+
+            # Draw Boundary and Gridlines
+            tax.boundary(linewidth=2.0)
+            tax.gridlines(color="black", multiple=5)
+
+            # Set Axis labels and Title
+            fontsize = 12
+            tax.right_corner_label(self.name_A, fontsize=fontsize)
+            tax.top_corner_label(self.name_B, fontsize=fontsize)
+            tax.left_corner_label(self.name_C, fontsize=fontsize)
+
+            # Set ticks
+            tax.ticks(axis='lbr', multiple=10, linewidth=1, offset=0.025)
+
+            # Plots points
+            tax.scatter(self.points, vmax=max(self.tt), colormap=plt.cm.viridis, colorbar=True, c=self.tt, cmap=plt.cm.viridis)
+
+            # Remove default Matplotlib Axes
+            tax.clear_matplotlib_ticks()
+
+        # Show the window with the plot
+        if self.tabWidget.currentIndex() <= 1:
+            plt.show()
+        elif self.tabWidget.currentIndex() == 2:
+            ternary.plt.show()
 
 
 class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
@@ -620,6 +836,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.path_folder_FR_EQ6 = None
         self.path_folder_ternary_EQ3 = None
         self.path_folder_ternary_EQ6 = None
+        self.resolution = 1
 
         self.home()
 
@@ -725,10 +942,11 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.min3 = self.comboBox_min3_name.itemText(name3_arg)
 
     def def_ternary_ratio_FR(self):
-        ter_ratio_str = self.lineEdit_FR_nb_ratios.text()
+        ter_ratio_str = self.lineEdit_ternary_FR.text()
         self.ter_FR_ratio = float(ter_ratio_str)
 
     def def_resolution_ter(self, res_index):
+        # self.resolution = None
         if self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 1 (10%)':
             self.resolution = 1
         elif self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 2 (5%)':
@@ -747,7 +965,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.minerals_ter = [self.min1, self.min2, self.min3]
 
         # Execute the computation
-        Auto_ter_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6, self.resolution, self.ter_FR_ratio, self.minerals_ter)
+        Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6, self.resolution, self.ter_FR_ratio, self.minerals_ter)
 
     def EQ6_species(self):
         """ Launch the window to plot the outputs of EQ6 """
