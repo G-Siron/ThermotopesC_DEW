@@ -19,6 +19,7 @@ import EQ36_Automate_Layout
 import EQ6_species_list
 import EQ6_species_list_Mode2
 import eq6_output
+import Mode_computation
 
 
 class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
@@ -169,7 +170,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def Read_EQ6_outputs(self):
         """ Read the tab and output files from the folder """
         self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_proportions.csv')
-        # self.df = self.df.head(10)
         self.runs = self.df['Run #']
 
         # Get the correct names for each corner
@@ -187,6 +187,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         for i in range(len(self.A)):
             self.points.append([self.A[i],self.B[i],self.C[i]])
 
+        # Get the fluid rock ratio for computing modes
+        # self.FR_ratio = self.df['FR_ratio'].iloc[0]
+        self.FR_ratio = 1
+
         # List of compositional variables
         self.reactants_tot = []                 # Minerals (both reactants and products)
         self.solid_solutions_tot = []           # Solid solution proportions
@@ -196,7 +200,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.pH_to_show = []                    # pH
         self.fO2_to_show = []                   # fO2
         for i in range(len(self.A)):
-            print(i)
+            self.Mode_minerals = Mode_computation.Mode(self.path_folder_EQ6_outputs+'/input_' + str(i),
+                                                       self.path_folder_EQ6_outputs+'/tab_' + str(i),
+                                                       self.path_folder_EQ6_outputs+'/output_' + str(i),
+                                                       self.FR_ratio)
             Advance = 100 * i / len(self.runs)
             self.progressBar_read.setValue(int(Advance))
             float_i = float(i)
@@ -308,7 +315,18 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.label_solid_sol.clear()
             self.label_aq_species.clear()
             self.label_elements.clear()
+
+        # Reads the .csv file to locate the correct fluid-rock ratio for mineral modes computation
+        self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
+        self.runs = self.df['Run #']
+        self.FR_ratios = self.df['Fluid-rock ratios']
         
+        # Create the modes for the mienrals
+        self.Mode_minerals = Mode_computation.Mode(self.path_folder_EQ6_outputs+'/input_' + str(self.selected_run),
+                                                   self.path_folder_EQ6_outputs+'/tab_' + str(self.selected_run),
+                                                   self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run),
+                                                   self.FR_ratios.iloc[self.selected_run])
+
         # Reads the corresponding EQ6 output file
         self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(self.selected_run),
                                        output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run))
@@ -505,6 +523,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.fO2_to_show = []                   # fO2
         for i in self.runs:
             float_i = float(i)
+            self.Mode_minerals = Mode_computation.Mode(self.path_folder_EQ6_outputs+'/input_' + str(i),
+                                                       self.path_folder_EQ6_outputs+'/tab_' + str(i),
+                                                       self.path_folder_EQ6_outputs+'/output_' + str(i),
+                                                       self.FR_ratios.iloc[i])
             self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
                                                        output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
             self.minerals = self.output.minerals
