@@ -237,9 +237,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             for i in self.minerals.columns:
                 i_new = " ".join([str(i),'products'])
                 self.minerals.rename(columns={i : i_new}, inplace=True)
-                print(i_new)
-                print(len(self.reactants))
-                print(len(self.minerals))
                 self.reactants[i_new] = self.minerals[i_new].values # Adds the renamed products to the reactants dataframe
             self.solids = self.output.created_and_destroyed
             self.logzi = np.array(self.output.table_pH.index)
@@ -284,8 +281,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.species_concs_to_show = self.species_concs_to_show.drop(index=-999)
         self.elements_to_show = self.elements_to_show.drop(index=-999)
         self.solids_to_show = self.solids_to_show.drop(index=-999)
-        print(self.pH_to_show)
-        print(self.fO2_to_show)
 
 
     def folder_browse_EQ6_outputs(self):
@@ -683,9 +678,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
                     fig = plt.figure()
                     ax = plt.axes(projection='3d')
-                    ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var1_concs)
+                    surf  = ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var1_concs, label=self.var1_name)
+                    surf._edgecolors2d = surf._edgecolor3d
+                    surf._facecolors2d = surf._facecolor3d
                     ax.set_zlim(-5, 0)
                     ax.set_xlim(-8, 2)
+                    ax.legend()
                     ax.set_title('Surface plot')
                     ax.set_xlabel("log zi")
                     ax.set_ylabel("Fluid-rock ratio")
@@ -710,8 +708,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
                     fig = plt.figure()
                     ax = plt.axes(projection='3d')
-                    ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var1_concs)
-                    ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var2_concs)
+                    surf1 = ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var1_concs, label=self.var1_name)
+                    surf2 = ax.plot_trisurf(self.logzi, self.total_FR_ratios, self.var2_concs, label=self.var2_name)
+                    surf1._edgecolors2d = surf1._edgecolor3d
+                    surf1._facecolors2d = surf1._facecolor3d
+                    surf2._edgecolors2d = surf2._edgecolor3d
+                    surf2._facecolors2d = surf2._facecolor3d
                     ax.set_zlim(-5, 0)
                     ax.set_xlim(-8, 2)
                     ax.set_title('Surface plot')
