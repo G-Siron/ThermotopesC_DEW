@@ -93,7 +93,8 @@ def run_EQ6(iterations, path_folder_EQ6):
 	for i in iterations:
 		os.system("mv input_" + str(i) + " input")
 		os.system("./EQ6")
-		os.system("mkdir EQ6_outputs")
+		if os.path.exists("./EQ6_outputs") == False:
+			os.system("mkdir EQ6_outputs")
 		os.system("mv input EQ6_outputs/input_" + str(i))
 		os.system("mv output EQ6_outputs/output_" + str(i))
 		os.system("mv pickup EQ6_outputs/pickup_" + str(i))

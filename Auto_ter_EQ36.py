@@ -274,13 +274,15 @@ def create_comp_EQ6(resolution, list_minerals):
     # Create a list with data in tuples of 3
     if resolution == 1:
         Initial = np.linspace(0,100,11)
-        runs = np.linspace(0, 65, 66)
+        # runs = np.linspace(0, 65, 66)
     elif resolution == 2:
         Initial = np.linspace(0,100,21)
-        runs = np.linspace(0, 230, 231)
+        # runs = np.linspace(0, 230, 231)
     elif resolution == 3:
         Initial = np.linspace(0,100,41)
-        runs = np.linspace(0, 860, 861)
+        # runs = np.linspace(0, 860, 861)
+    elif resolution == 4:
+        Initial = np.linspace(0,100,101)
     A = []
     B = []
     C = []
@@ -295,6 +297,7 @@ def create_comp_EQ6(resolution, list_minerals):
                 C.append(Ci)
 
     # Creates a panda dataframe with each row being a run #
+    runs = np.linspace(0, len(A)-1, len(A))
     proportions = pd.DataFrame({'Run #' : runs, list_minerals[0] : A, list_minerals[1] : B, list_minerals[2] : C})
 
     return proportions
@@ -359,7 +362,8 @@ def Run_EQ6(nb_comp):
     for i in nb_comp:
         os.system("mv input_" + str(i) + " input")
         os.system("./EQ6")
-        os.system("mkdir EQ6_outputs")
+        if os.path.exists("./EQ6_outputs") == False:
+            os.system("mkdir EQ6_outputs")
         os.system("mv input EQ6_outputs/input_" + str(i))
         os.system("mv output EQ6_outputs/output_" + str(i))
         os.system("mv pickup EQ6_outputs/pickup_" + str(i))
