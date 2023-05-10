@@ -1,27 +1,30 @@
+# -*- coding: utf-8 -*-
+import eq6_output
+import EQ6_species_list_Mode2
+import EQ6_species_list
+import EQ36_Automate_Layout
+import Auto_ter_EQ36
+import Auto_FR_EQ36
+import Auto_iso_EQ36
+import os
+import ternary
+import pandas as pd
+import matplotlib.animation as animation
+import matplotlib.pyplot as plt
+import numpy as np
 from PyQt5.QtWidgets import QApplication, QMainWindow, QFileDialog, QMessageBox, QWidget, QCheckBox, QFileDialog, QVBoxLayout, QLabel
 from PyQt5.QtCore import Qt, QRect, QCoreApplication
 import sys
 import matplotlib
 matplotlib.use('Qt5Agg')
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.animation as animation
-import pandas as pd
-import ternary
-import os
 
 
 # Import all python files
-import Auto_FR_EQ36
-import Auto_ter_EQ36
-import EQ36_Automate_Layout
-import EQ6_species_list
-import EQ6_species_list_Mode2
-import eq6_output
 
 
 class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
     """Class to show the list of species from teh EQ6 run"""
+
     def __init__(self, reactants, solid_solutions, species_concs, elements, pH, fO2):
         super(self.__class__, self).__init__()
         self.setupUi(self)
@@ -36,34 +39,36 @@ class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
         # Populate the window with checkboxes
         self.label_minerals = QLabel("Mineral list")
         self.gridLayout_mode2.addWidget(self.label_minerals, 0, 0)
-        self.reactants_Mode2 = self.reactants_Mode2.drop(['log days reac.', 'time, d reac.', 'log zi', 'F-R ratio'], axis=1)
-        self.solid_solutions_Mode2 = self.solid_solutions_Mode2.drop(['log zi', 'F-R ratio'], axis=1)
-        self.species_concs_Mode2 = self.species_concs_Mode2.drop(['index', 'F-R ratio'], axis=1)
-        self.elements_Mode2 = self.elements_Mode2.drop(['Log zi', 'F-R ratio'], axis=1)
+        # self.reactants_Mode2 = self.reactants_Mode2.drop(['log days reac.', 'time, d reac.', 'log zi', 'F-R ratio'], axis=1)
+        # self.solid_solutions_Mode2 = self.solid_solutions_Mode2.drop(['log zi', 'F-R ratio'], axis=1)
+        # self.species_concs_Mode2 = self.species_concs_Mode2.drop(['index', 'F-R ratio'], axis=1)
+        # self.elements_Mode2 = self.elements_Mode2.drop(['Log zi', 'F-R ratio'], axis=1)
         self.list_mineral = self.reactants_Mode2.columns
         self.list_solid_solutions = self.solid_solutions_Mode2.columns
         self.list_species_concs = self.species_concs_Mode2.columns
         self.list_element = self.elements_Mode2.columns
-        for i in range (len(self.list_mineral)):
+        for i in range(len(self.list_mineral)):
             self.checkBox_minerals = QCheckBox(self.list_mineral[i])
             self.checkBox_minerals.setCheckState(Qt.Unchecked)
             self.gridLayout_mode2.addWidget(self.checkBox_minerals, i+1, 0)
         if not self.solid_solutions_Mode2.empty:
             self.label_solid_sol = QLabel("Solid solution list")
-            self.gridLayout_mode2.addWidget(self.label_solid_sol, len(self.reactants_Mode2.columns)+3, 0)
-            for j in range (len(self.list_solid_solutions)):
-                self.checkBox_solid_sol = QCheckBox(self.list_solid_solutions[j])
+            self.gridLayout_mode2.addWidget(
+                self.label_solid_sol, len(self.reactants_Mode2.columns)+3, 0)
+            for j in range(len(self.list_solid_solutions)):
+                self.checkBox_solid_sol = QCheckBox(
+                    self.list_solid_solutions[j])
                 self.checkBox_solid_sol.setCheckState(Qt.Unchecked)
                 self.gridLayout_mode2.addWidget(self.checkBox_solid_sol)
         self.label_aq_species = QLabel("Aqueous species list")
         self.gridLayout_mode2.addWidget(self.label_aq_species, 0, 1)
-        for k in range (len(self.list_species_concs)):
+        for k in range(len(self.list_species_concs)):
             self.checkBox_species = QCheckBox(self.list_species_concs[k])
             self.checkBox_species.setCheckState(Qt.Unchecked)
             self.gridLayout_mode2.addWidget(self.checkBox_species, k+1, 1)
         self.label_elements = QLabel("Dissolved elements list")
         self.gridLayout_mode2.addWidget(self.label_elements, 0, 2)
-        for l in range (len(self.list_element)):
+        for l in range(len(self.list_element)):
             self.checkBox_elements = QCheckBox(self.list_element[l])
             self.checkBox_elements.setCheckState(Qt.Unchecked)
             self.gridLayout_mode2.addWidget(self.checkBox_elements, l+1, 2)
@@ -71,16 +76,21 @@ class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
 
 class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     """Class to show the list of species from teh EQ6 run"""
+
     def __init__(self):
         super(self.__class__, self).__init__()
         self.setupUi(self)
         # Select the folder in which to read the EQ6 output and tab files
-        self.pushButton_folder_EQ6_outputs.clicked.connect(self.folder_browse_EQ6_outputs)  # Specify the folder where the outputs of EQ6 are located
-        
+        # Specify the folder where the outputs of EQ6 are located
+        self.pushButton_folder_EQ6_outputs.clicked.connect(
+            self.folder_browse_EQ6_outputs)
+
         # Fluid-rock ratios tab signals
         self.logzi_to_plot = -1  # Default value for the logzi to plot for Mode 2
-        self.lineEdit_selection_run.editingFinished.connect(self.Run_selection)  # Select which run do you want to display
-        self.pushButton_plot.clicked.connect(self.Plot_EQ6)  # Display the matplotlib window with the plot
+        self.lineEdit_selection_run.editingFinished.connect(
+            self.Run_selection)  # Select which run do you want to display
+        # Display the matplotlib window with the plot
+        self.pushButton_plot.clicked.connect(self.Plot_EQ6)
         self.comboBox_nb_variables.activated.connect(self.nb_variables)
         self.comboBox_mode_selection.activated.connect(self.Mode)
         self.comboBox_type_variables_var1.activated.connect(self.Vartype1)
@@ -91,10 +101,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.comboBox_logzi.activated.connect(self.selection_logzi)
         self.checkBox_xlim.stateChanged.connect(self.set_xlim)
         self.lineEdit_xlim.editingFinished.connect(self.get_xlim)
-        self.pushButton_species_selection.clicked.connect(self.species_selection_mode_2, self.logzi_to_plot)  # Display the matplotlib window with the plot
-        self.Layout_exist = 0 # Check if boxes have already been displayed to remove them before displaying a new fluid-rock ratio
+        self.pushButton_species_selection.clicked.connect(
+            self.species_selection_mode_2, self.logzi_to_plot)  # Display the matplotlib window with the plot
+        # Check if boxes have already been displayed to remove them before displaying a new fluid-rock ratio
+        self.Layout_exist = 0
         self.plot_mode = 1  # Default plot mode for comparison of different fluid-rock ratios
-        self.nb_variables_to_plot = 1 # Default number of variable to plot for mode 1 of comparison of different fluid-rock ratios
+        # Default number of variable to plot for mode 1 of comparison of different fluid-rock ratios
+        self.nb_variables_to_plot = 1
         self.xlim_value = 0  # Default value for the x axis for Mode 2
 
         # Ternary tab signals
@@ -125,7 +138,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateAqueous(self):
         """ Populate the combobox with the aqueous species names for teh ternary """
         for i in range(len(self.species_concs_to_show.columns)):
-            self.comboBox_var_ter.addItem(self.species_concs_to_show.columns[i])
+            self.comboBox_var_ter.addItem(
+                self.species_concs_to_show.columns[i])
 
     def PopulateMinerals(self):
         """ Populate the combobox with the mineral names for the ternary """
@@ -135,11 +149,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateSolidSol(self):
         """ Populate the combobox with the solid solution names for the ternary """
         for i in range(len(self.solid_solutions_to_show.columns)):
-            self.comboBox_var_ter.addItem(self.solid_solutions_to_show.columns[i])
+            self.comboBox_var_ter.addItem(
+                self.solid_solutions_to_show.columns[i])
 
     def GetVar(self, name_arg):
         # Get the logzi to plot
-        self.var_to_plot= self.comboBox_var_ter.itemText(name_arg)
+        self.var_to_plot = self.comboBox_var_ter.itemText(name_arg)
 
     def selection_logzi_ter(self, logzi_index):
         """ Selection of the log zi to plot for the ternary """
@@ -163,7 +178,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
     def Read_EQ6_outputs(self):
         """ Read the tab and output files from the folder """
-        self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_proportions.csv')
+        self.df = pd.read_csv(
+            self.path_folder_EQ6_outputs+'/List_proportions.csv')
         self.runs = self.df['Run #']
 
         # Get the correct names for each corner
@@ -179,21 +195,28 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         # Creates the ternary points
         self.points = []
         for i in range(len(self.A)):
-            self.points.append([self.A[i],self.B[i],self.C[i]])
+            self.points.append([self.A[i], self.B[i], self.C[i]])
 
         # Look if the csv files are already present in the folder
         if os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_modes.csv') == True:
             # Read the csv files that have already been saved
-            self.minerals_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Mineral_modes.csv')
-            self.solid_solutions_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Solid_solutions.csv')
-            self.species_concs_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Aqueous_species_conc.csv')
-            self.elements_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Dissolved_elements.csv')
-            self.pH_to_show = pd.read_csv(self.path_folder_EQ6_outputs+  '/pH.csv')
-            self.fO2_to_show = pd.read_csv(self.path_folder_EQ6_outputs+  '/fO2.csv')
+            self.minerals_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Mineral_modes.csv')
+            self.solid_solutions_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Solid_solutions.csv')
+            self.species_concs_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Aqueous_species_conc.csv')
+            self.elements_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Dissolved_elements.csv')
+            self.pH_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/pH.csv')
+            self.fO2_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/fO2.csv')
 
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
-            self.minerals_tot = []                  # Minerals (both reactants and products)
+            # Minerals (both reactants and products)
+            self.minerals_tot = []
             self.solid_solutions_tot = []           # Solid solution proportions
             self.species_concs_tot = []             # Aqueous species log conc
             self.elements_tot = []                  # Dissolved elements
@@ -206,12 +229,14 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 Advance = 100 * i / len(self.runs)
                 self.progressBar_read.setValue(int(Advance))
                 float_i = float(i)
+                print(i)
 
                 # Reads the data using the output_eq6 class and the Mode_computation script
                 self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
-                                                           output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
+                                                   output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
                 self.Mode_minerals = self.output.modes
-                self.Mode_minerals = self.Mode_minerals.drop(['log days reac.', 'time, d reac.'], axis=1)
+                self.Mode_minerals = self.Mode_minerals.drop(
+                    ['log days reac.', 'time, d reac.'], axis=1)
                 self.solid_solutions = self.output.solid_solutions
                 self.elements = self.output.elements
                 self.species_concs = self.output.species_concs
@@ -221,31 +246,41 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.fO2_out = self.output.fO2
 
                 # Add a column with the run # for each dataframe
-                self.Mode_minerals['Run #'] = self.runs.iloc[i] * np.ones(len(self.Mode_minerals))
-                self.solid_solutions['Run #'] = self.runs.iloc[i] * np.ones(len(self.solid_solutions))
-                self.elements['Run #'] = self.runs.iloc[i] * np.ones(len(self.elements))
-                self.species_concs['Run #'] = self.runs.iloc[i] * np.ones(len(self.species_concs))
-                runs_fO2 = np.array(np.ones(len(self.fO2_out)) * self.runs.iloc[i])
-                runs_pH = np.array(np.ones(len(self.pH_out)) * self.runs.iloc[i])
-                self.pH = pd.DataFrame({'logzi' : self.pH_out.index, 'pH' : self.pH_out.values})
-                self.fO2 = pd.DataFrame({'logzi' : self.fO2_out.index, 'fO2' : self.fO2_out.values})
+                self.Mode_minerals['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.Mode_minerals))
+                self.solid_solutions['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.solid_solutions))
+                self.elements['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.elements))
+                self.species_concs['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.species_concs))
+                runs_fO2 = np.array(
+                    np.ones(len(self.fO2_out)) * self.runs.iloc[i])
+                runs_pH = np.array(np.ones(len(self.pH_out))
+                                   * self.runs.iloc[i])
+                self.pH = pd.DataFrame(
+                    {'logzi': self.pH_out.index, 'pH': self.pH_out.values})
+                self.fO2 = pd.DataFrame(
+                    {'logzi': self.fO2_out.index, 'fO2': self.fO2_out.values})
                 self.fO2 = self.fO2.assign(Run_nb=runs_fO2)
                 self.pH = self.pH.assign(Run_nb=runs_pH)
-                self.fO2 = self.fO2.rename(columns={'Run_nb' : 'Run #'})
-                self.pH = self.pH.rename(columns={'Run_nb' : 'Run #'})
+                self.fO2 = self.fO2.rename(columns={'Run_nb': 'Run #'})
+                self.pH = self.pH.rename(columns={'Run_nb': 'Run #'})
 
                 # Select the aqueous species that have concentrations above 10E-5
                 self.species_concs_show = self.species_concs
                 col_keep = []
                 for m in self.species_concs_show.columns:
-                    self.species_concs_show.loc[self.species_concs_show[m] >= -5, m + 'thh'] = 'True'
-                    self.species_concs_show.loc[self.species_concs_show[m] < -5, m + 'thh'] = 'False'
+                    self.species_concs_show.loc[self.species_concs_show[m]
+                                                >= -5, m + 'thh'] = 'True'
+                    self.species_concs_show.loc[self.species_concs_show[m]
+                                                < -5, m + 'thh'] = 'False'
                     for i in self.species_concs_show[m + 'thh']:
                         if i == 'True':
                             col_keep.append(m)
                 col_keep = list(dict.fromkeys(col_keep))
                 self.species_concs_show = self.species_concs_show[col_keep]
-                
+
                 # Append the dataframes
                 self.minerals_tot.append(self.Mode_minerals)
                 self.solid_solutions_tot.append(self.solid_solutions)
@@ -262,97 +297,100 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.pH_to_show = pd.concat(self.pH_tot)
             self.fO2_to_show = pd.concat(self.fO2_tot)
 
-
             # Fill the empty cells of the dataframes
             self.minerals_to_show = self.minerals_to_show.fillna(0)
             self.species_concs_to_show = self.species_concs_to_show.fillna(-5)
 
             # Save the dataframes into csv files
-            self.minerals_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Mineral_modes.csv', index=False)
-            self.solid_solutions_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Solid_solutions.csv', index=False)
-            self.species_concs_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Aqueous_species_conc.csv', index=False)
-            self.elements_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Dissolved_elements.csv', index=False)
-            self.pH_to_show.to_csv(self.path_folder_EQ6_outputs+ '/pH.csv', index=False)
-            self.fO2_to_show.to_csv(self.path_folder_EQ6_outputs+ '/fO2.csv', index=False)
-
+            self.minerals_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Mineral_modes.csv', index=False)
+            self.solid_solutions_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Solid_solutions.csv', index=False)
+            self.species_concs_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Aqueous_species_conc.csv', index=False)
+            self.elements_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Dissolved_elements.csv', index=False)
+            self.pH_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/pH.csv', index=False)
+            self.fO2_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/fO2.csv', index=False)
 
     def folder_browse_EQ6_outputs(self):
         """ Path for the folder where EQ6 outputs files are located """
-        self.path_folder_EQ6_outputs = QFileDialog.getExistingDirectory(self, "Select the folder with EQ6 outputs files", "Desktop")
-
+        self.path_folder_EQ6_outputs = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ6 outputs files", "Desktop")
 
     def Run_selection(self):
-        """ Update which run is selected and reads the corresponding EQ6 output file"""        
+        """ Update which run is selected and reads the corresponding EQ6 output file"""
         self.selected_run = self.lineEdit_selection_run.text()
-        
+
         if self.Layout_exist == 1:
             # Clears the window of any boxes from a previous selection
-            for i in reversed(range(self.gridLayout.count())): 
+            for i in reversed(range(self.gridLayout.count())):
                 self.gridLayout.itemAt(i).widget().setParent(None)
-
-        # Reads the .csv file to locate the correct fluid-rock ratio for mineral modes computation
-        self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
-        self.runs = self.df['Run #']
-        self.FR_ratios = self.df['Fluid-rock ratios']
 
         # Reads the corresponding EQ6 output file
         self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(self.selected_run),
-                                       output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run))
-        self.Mode_minerals =  self.output.modes
-        self.Mode_minerals = self.Mode_minerals.drop(['log days reac.', 'time, d reac.'], axis=1)
+                                           output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run))
+        self.Mode_minerals = self.output.modes
+        self.Mode_minerals = self.Mode_minerals.drop(
+            ['log days reac.', 'time, d reac.'], axis=1)
         self.solid_solutions = self.output.solid_solutions
         self.elements = self.output.elements
         self.species_concs = self.output.species_concs
         self.solids = self.output.created_and_destroyed
+        self.solids = self.solids.drop(['log days', 'time, d'], axis=1)
         self.logzi = np.array(self.output.table_pH.index)
         self.pH = np.array(self.output.pH)
         self.T = np.array(self.output.T)
         self.fO2 = np.array(self.output.fO2)
 
-
         # Select the aqueous species that have concentrations above 10E-5
         self.species_concs_show = self.species_concs
         col_keep = []
         for m in self.species_concs_show.columns:
-            self.species_concs_show.loc[self.species_concs_show[m] >= -5, m + 'thh'] = 'True'
-            self.species_concs_show.loc[self.species_concs_show[m] < -5, m + 'thh'] = 'False'
+            self.species_concs_show.loc[self.species_concs_show[m]
+                                        >= -5, m + 'thh'] = 'True'
+            self.species_concs_show.loc[self.species_concs_show[m]
+                                        < -5, m + 'thh'] = 'False'
             for i in self.species_concs_show[m + 'thh']:
                 if i == 'True':
                     col_keep.append(m)
         col_keep = list(dict.fromkeys(col_keep))
         self.species_concs_show = self.species_concs_show[col_keep]
 
-
         # Populate the window with checkboxes
         self.Layout_exist = 1
         self.label_minerals = QLabel("Mineral list")
         self.gridLayout.addWidget(self.label_minerals, 0, 0)
-        for i in range (len(self.Mode_minerals.columns)):
+        for i in range(len(self.Mode_minerals.columns)):
             self.checkBox_minerals = QCheckBox(self.Mode_minerals.columns[i])
             self.checkBox_minerals.setCheckState(Qt.Unchecked)
             self.gridLayout.addWidget(self.checkBox_minerals, i+1, 0)
         if not self.solid_solutions.empty:
             self.label_solid_sol = QLabel("Solid solution list")
-            self.gridLayout.addWidget(self.label_solid_sol, len(self.Mode_minerals.columns)+3, 0)
-            for j in range (len(self.solid_solutions.columns)):
-                self.checkBox_solid_sol = QCheckBox(self.solid_solutions.columns[j])
+            self.gridLayout.addWidget(self.label_solid_sol, len(
+                self.Mode_minerals.columns)+3, 0)
+            for j in range(len(self.solid_solutions.columns)):
+                self.checkBox_solid_sol = QCheckBox(
+                    self.solid_solutions.columns[j])
                 self.checkBox_solid_sol.setCheckState(Qt.Unchecked)
                 self.gridLayout.addWidget(self.checkBox_solid_sol)
         self.label_aq_species = QLabel("Aqueous species list")
         self.gridLayout.addWidget(self.label_aq_species, 0, 1)
-        for k in range (len(self.species_concs_show.columns)):
-            self.checkBox_species = QCheckBox(self.species_concs_show.columns[k])
+        for k in range(len(self.species_concs_show.columns)):
+            self.checkBox_species = QCheckBox(
+                self.species_concs_show.columns[k])
             self.checkBox_species.setCheckState(Qt.Unchecked)
             self.gridLayout.addWidget(self.checkBox_species, k+1, 1)
         self.label_elements = QLabel("Dissolved elements list")
         self.gridLayout.addWidget(self.label_elements, 0, 2)
-        for l in range (len(self.elements.columns)):
+        for l in range(len(self.elements.columns)):
             self.checkBox_elements = QCheckBox(self.elements.columns[l])
             self.checkBox_elements.setCheckState(Qt.Unchecked)
             self.gridLayout.addWidget(self.checkBox_elements, l+1, 2)
 
         self.tabWidget.update()
-
 
     def Mode(self, mode_index):
         if self.comboBox_mode_selection.itemText(mode_index) == 'Use reaction progress as independent variable':
@@ -380,8 +418,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.label_nb_variables.setEnabled(False)
             self.label_variable_1.setEnabled(False)
             self.label_variable_2.setEnabled(False)
-            self.comboBox_nb_variables.setEnabled(False) 
-
+            self.comboBox_nb_variables.setEnabled(False)
 
     def nb_variables(self, variable_index):
         if self.comboBox_nb_variables.itemText(variable_index) == '1 variable':
@@ -395,26 +432,33 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.comboBox_type_variables_var2.setEnabled(True)
             self.comboBox_var2_name.setEnabled(True)
 
-
     def Read_EQ6_outputs_mode2(self):
         """ Read the tab and output files from the folder """
-        self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
+        self.df = pd.read_csv(
+            self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
         self.runs = self.df['Run #']
         self.FR_ratios = self.df['Fluid-rock ratios']
 
         # Look if the csv files are already present in the folder
         if os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_modes.csv') == True:
             # Read the csv files that have already been saved
-            self.minerals_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Mineral_modes.csv')
-            self.solid_solutions_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Solid_solutions.csv')
-            self.species_concs_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Aqueous_species_conc.csv')
-            self.elements_to_show = pd.read_csv(self.path_folder_EQ6_outputs+ '/Dissolved_elements.csv')
-            self.pH_to_show = pd.read_csv(self.path_folder_EQ6_outputs+  '/pH.csv')
-            self.fO2_to_show = pd.read_csv(self.path_folder_EQ6_outputs+  '/fO2.csv')
+            self.minerals_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Mineral_modes.csv')
+            self.solid_solutions_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Solid_solutions.csv')
+            self.species_concs_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Aqueous_species_conc.csv')
+            self.elements_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Dissolved_elements.csv')
+            self.pH_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/pH.csv')
+            self.fO2_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/fO2.csv')
 
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
-            self.minerals_tot = []                  # Minerals (both reactants and products)
+            # Minerals (both reactants and products)
+            self.minerals_tot = []
             self.solid_solutions_tot = []           # Solid solution proportions
             self.species_concs_tot = []             # Aqueous species log conc
             self.elements_tot = []                  # Dissolved elements
@@ -425,10 +469,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
                 # Reads the data using the output_eq6 class and the Mode_computation script
                 self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
-                                                           output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
+                                                   output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(i))
                 self.Mode_minerals = self.output.modes
                 self.solid_solutions = self.output.solid_solutions
-                self.Mode_minerals = self.Mode_minerals.drop(['log days reac.', 'time, d reac.'], axis=1)
+                self.Mode_minerals = self.Mode_minerals.drop(
+                    ['log days reac.', 'time, d reac.'], axis=1)
                 self.elements = self.output.elements
                 self.species_concs = self.output.species_concs
                 self.logzi = np.array(self.output.table_pH.index)
@@ -441,32 +486,41 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.species_concs.reset_index(inplace=True)
 
                 # Add a column with the run # for each dataframe
-                self.Mode_minerals['F-R ratio'] = self.runs.iloc[i] * np.ones(len(self.Mode_minerals))
-                self.solid_solutions['F-R ratio'] = self.runs.iloc[i] * np.ones(len(self.solid_solutions))
-                self.elements['F-R ratio'] = self.runs.iloc[i] * np.ones(len(self.elements))
-                self.species_concs['F-R ratio'] = self.runs.iloc[i] * np.ones(len(self.species_concs))
-                runs_fO2 = np.array(np.ones(len(self.fO2_out)) * self.runs.iloc[i])
-                runs_pH = np.array(np.ones(len(self.pH_out)) * self.runs.iloc[i])
-                self.pH = pd.DataFrame({'log zi' : self.pH_out.index, 'pH' : self.pH_out.values})
-                self.fO2 = pd.DataFrame({'log zi' : self.fO2_out.index, 'fO2' : self.fO2_out.values})
+                self.Mode_minerals['F-R ratio'] = self.runs.iloc[i] * \
+                    np.ones(len(self.Mode_minerals))
+                self.solid_solutions['F-R ratio'] = self.runs.iloc[i] * \
+                    np.ones(len(self.solid_solutions))
+                self.elements['F-R ratio'] = self.runs.iloc[i] * \
+                    np.ones(len(self.elements))
+                self.species_concs['F-R ratio'] = self.runs.iloc[i] * \
+                    np.ones(len(self.species_concs))
+                runs_fO2 = np.array(
+                    np.ones(len(self.fO2_out)) * self.runs.iloc[i])
+                runs_pH = np.array(np.ones(len(self.pH_out))
+                                   * self.runs.iloc[i])
+                self.pH = pd.DataFrame(
+                    {'log zi': self.pH_out.index, 'pH': self.pH_out.values})
+                self.fO2 = pd.DataFrame(
+                    {'log zi': self.fO2_out.index, 'fO2': self.fO2_out.values})
                 self.fO2 = self.fO2.assign(FR_ratio=runs_fO2)
                 self.pH = self.pH.assign(FR_ratio=runs_pH)
-                self.fO2 = self.fO2.rename(columns={'FR_ratio' : 'F-R ratio'})
-                self.pH = self.pH.rename(columns={'FR_ratio' : 'F-R ratio'})
-
+                self.fO2 = self.fO2.rename(columns={'FR_ratio': 'F-R ratio'})
+                self.pH = self.pH.rename(columns={'FR_ratio': 'F-R ratio'})
 
                 # Select the aqueous species that have concentrations above 10E-5
                 self.species_concs_show = self.species_concs
                 col_keep = []
                 for m in self.species_concs_show.columns:
-                    self.species_concs_show.loc[self.species_concs_show[m] >= -5, m + 'thh'] = 'True'
-                    self.species_concs_show.loc[self.species_concs_show[m] < -5, m + 'thh'] = 'False'
+                    self.species_concs_show.loc[self.species_concs_show[m]
+                                                >= -5, m + 'thh'] = 'True'
+                    self.species_concs_show.loc[self.species_concs_show[m]
+                                                < -5, m + 'thh'] = 'False'
                     for i in self.species_concs_show[m + 'thh']:
                         if i == 'True':
                             col_keep.append(m)
                 col_keep = list(dict.fromkeys(col_keep))
                 self.species_concs_show = self.species_concs_show[col_keep]
-                
+
                 # Append the dataframes
                 self.minerals_tot.append(self.Mode_minerals)
                 self.solid_solutions_tot.append(self.solid_solutions)
@@ -483,18 +537,23 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.pH_to_show = pd.concat(self.pH_tot)
             self.fO2_to_show = pd.concat(self.fO2_tot)
 
-
             # Fill the empty cells of the dataframes
             self.minerals_to_show = self.minerals_to_show.fillna(0)
             self.species_concs_to_show = self.species_concs_to_show.fillna(-5)
 
             # Save the dataframes into csv files
-            self.minerals_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Mineral_modes.csv', index=False)
-            self.solid_solutions_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Solid_solutions.csv', index=False)
-            self.species_concs_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Aqueous_species_conc.csv', index=False)
-            self.elements_to_show.to_csv(self.path_folder_EQ6_outputs+ '/Dissolved_elements.csv', index=False)
-            self.pH_to_show.to_csv(self.path_folder_EQ6_outputs+ '/pH.csv', index=False)
-            self.fO2_to_show.to_csv(self.path_folder_EQ6_outputs+ '/fO2.csv', index=False)
+            self.minerals_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Mineral_modes.csv', index=False)
+            self.solid_solutions_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Solid_solutions.csv', index=False)
+            self.species_concs_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Aqueous_species_conc.csv', index=False)
+            self.elements_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Dissolved_elements.csv', index=False)
+            self.pH_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/pH.csv', index=False)
+            self.fO2_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/fO2.csv', index=False)
 
     def Vartype1(self, type_index):
         self.comboBox_var1_name.clear()
@@ -507,7 +566,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         elif self.comboBox_type_variables_var1.itemText(type_index) == 'Solid solution proportion':
             self.PopulateSolidSol_var1()
             self.variable_var1 = 3
-        elif self.comboBox_type_variables_var1.itemText(type_index) == 'Dissolved element':
+        elif self.comboBox_type_variables_var1.itemText(type_index) == 'Dissolved elements':
             self.PopulateElements_var1()
             self.variable_var2 = 4
         elif self.comboBox_type_variables_var1.itemText(type_index) == 'pH':
@@ -518,7 +577,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateAqueous_var1(self):
         # Populate the combobox for variable 1 with the aqueous species names
         for i in range(len(self.species_concs_to_show.columns)):
-            self.comboBox_var1_name.addItem(self.species_concs_to_show.columns[i])
+            self.comboBox_var1_name.addItem(
+                self.species_concs_to_show.columns[i])
 
     def PopulateMinerals_var1(self):
         # Populate the combobox for variable 1 with the mineral names
@@ -528,7 +588,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateSolidSol_var1(self):
         # Populate the combobox for variable 1 with the solid solution names
         for i in range(len(self.solid_solutions_to_show.columns)):
-            self.comboBox_var1_name.addItem(self.solid_solutions_to_show.columns[i])
+            self.comboBox_var1_name.addItem(
+                self.solid_solutions_to_show.columns[i])
 
     def PopulateElements_var1(self):
         # Populate the combobox for variable 1 with the solid solution names
@@ -561,7 +622,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateAqueous_var2(self):
         # Populate the combobox for variable 1 with the aqueous species names
         for i in range(len(self.species_concs_to_show.columns)):
-            self.comboBox_var2_name.addItem(self.species_concs_to_show.columns[i])
+            self.comboBox_var2_name.addItem(
+                self.species_concs_to_show.columns[i])
 
     def PopulateMinerals_var2(self):
         # Populate the combobox for variable 1 with the mineral names
@@ -571,7 +633,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def PopulateSolidSol_var2(self):
         # Populate the combobox for variable 1 with the solid solution names
         for i in range(len(self.solid_solutions_to_show.columns)):
-            self.comboBox_var2_name.addItem(self.solid_solutions_to_show.columns[i])
+            self.comboBox_var2_name.addItem(
+                self.solid_solutions_to_show.columns[i])
 
     def PopulateElements_var2(self):
         # Populate the combobox for variable 1 with the solid solution names
@@ -581,7 +644,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
     def GetVar2(self, name_arg):
         # Get the variable name to plot for variable 1
         self.name_var2_to_plot = self.comboBox_var2_name.itemText(name_arg)
-
 
     def selection_logzi(self, logzi_index):
         self.logzi_to_plot = None
@@ -626,35 +688,48 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.fO2_to_show_mode2 = []
         for i in self.runs:
             test = self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[0]
-            self.minerals_to_show_mode2.append(self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
-            self.solid_solutions_to_show_mode2.append(self.solid_solutions_to_show[self.solid_solutions_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
-            self.species_concs_to_show_mode2.append(self.species_concs_to_show[self.species_concs_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
-            self.elements_to_show_mode2.append(self.elements_to_show[self.elements_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
-            self.pH_to_show_mode2.append(self.pH_to_show[self.pH_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
-            self.fO2_to_show_mode2.append(self.fO2_to_show[self.fO2_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.minerals_to_show_mode2.append(
+                self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.solid_solutions_to_show_mode2.append(
+                self.solid_solutions_to_show[self.solid_solutions_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.species_concs_to_show_mode2.append(
+                self.species_concs_to_show[self.species_concs_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.elements_to_show_mode2.append(
+                self.elements_to_show[self.elements_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.pH_to_show_mode2.append(
+                self.pH_to_show[self.pH_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
+            self.fO2_to_show_mode2.append(
+                self.fO2_to_show[self.fO2_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
 
         # Concatenate the dataframes
-        self.minerals_to_show_mode2 = pd.concat(self.minerals_to_show_mode2, ignore_index=True)
-        self.solid_solutions_to_show_mode2 = pd.concat(self.solid_solutions_to_show_mode2, ignore_index=True)
-        self.species_concs_to_show_mode2 = pd.concat(self.species_concs_to_show_mode2, ignore_index=True)
-        self.elements_to_show_mode2 = pd.concat(self.elements_to_show_mode2, ignore_index=True)
-        self.pH_to_show_mode2 = pd.concat(self.pH_to_show_mode2, ignore_index=True)
-        self.fO2_to_show_mode2 = pd.concat(self.fO2_to_show_mode2, ignore_index=True)
+        self.minerals_to_show_mode2 = pd.concat(
+            self.minerals_to_show_mode2, ignore_index=True)
+        self.solid_solutions_to_show_mode2 = pd.concat(
+            self.solid_solutions_to_show_mode2, ignore_index=True)
+        self.species_concs_to_show_mode2 = pd.concat(
+            self.species_concs_to_show_mode2, ignore_index=True)
+        self.elements_to_show_mode2 = pd.concat(
+            self.elements_to_show_mode2, ignore_index=True)
+        self.pH_to_show_mode2 = pd.concat(
+            self.pH_to_show_mode2, ignore_index=True)
+        self.fO2_to_show_mode2 = pd.concat(
+            self.fO2_to_show_mode2, ignore_index=True)
 
         # Drop the first log zi
         to_drop = []
         for i in range(len(self.solid_solutions_to_show_mode2)):
-            if i%2!=0:
+            if i % 2 != 0:
                 pass
             else:
                 to_drop.append(i)
         self.minerals_to_show_mode2 = self.minerals_to_show_mode2.drop(to_drop)
-        self.solid_solutions_to_show_mode2 = self.solid_solutions_to_show_mode2.drop(to_drop)
-        self.species_concs_to_show_mode2 = self.species_concs_to_show_mode2.drop(to_drop)
+        self.solid_solutions_to_show_mode2 = self.solid_solutions_to_show_mode2.drop(
+            to_drop)
+        self.species_concs_to_show_mode2 = self.species_concs_to_show_mode2.drop(
+            to_drop)
         self.elements_to_show_mode2 = self.elements_to_show_mode2.drop(to_drop)
         self.pH_to_show_mode2 = self.pH_to_show_mode2.drop(to_drop)
         self.fO2_to_show_mode2 = self.fO2_to_show_mode2.drop(to_drop)
-
 
         # # Drop the first log zi
         # self.minerals_to_show_mode2 = self.minerals_to_show_mode2[self.minerals_to_show_mode2['log zi'] != -999]
@@ -666,11 +741,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         # Display the window to select the species, minerals, elements, etc to plot.
         self.EQ6_species_Mode2 = EQ6_species_Mode2_Window(self.minerals_to_show_mode2, self.solid_solutions_to_show_mode2,
-            self.species_concs_to_show_mode2, self.elements_to_show_mode2,
-            self.pH_to_show_mode2, self.fO2_to_show_mode2)
+                                                          self.species_concs_to_show_mode2, self.elements_to_show_mode2,
+                                                          self.pH_to_show_mode2, self.fO2_to_show_mode2)
         self.EQ6_species_Mode2.show()
-
-
 
     def Plot_EQ6(self):
         """ Generates the plot """
@@ -695,28 +768,30 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             for i in range(len(self.checked_items)):
                 if not self.solid_solutions.empty:
                     if self.checked_items[i] in self.solid_solutions.columns:
-                        self.checked_solid_sol_list.append(self.checked_items[i])
+                        self.checked_solid_sol_list.append(
+                            self.checked_items[i])
                 if self.checked_items[i] in self.Mode_minerals.columns:
                     self.checked_minerals_list.append(self.checked_items[i])
                 elif self.checked_items[i] in self.species_concs_show.columns:
-                    self.checked_species_conc_list.append(self.checked_items[i])
+                    self.checked_species_conc_list.append(
+                        self.checked_items[i])
                 elif self.checked_items[i] in self.elements.columns:
                     self.checked_elements_list.append(self.checked_items[i])
-
-
 
             # Plotting section
             fig1, ax = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
             for mi in self.checked_minerals_list:
-                ax[0].plot(self.Mode_minerals.index[1:], self.Mode_minerals[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
+                ax[0].plot(self.Mode_minerals.index[1:],
+                           self.Mode_minerals[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
             ax[0].legend()
-            ax[0].set_ylabel('Minerals (log moles)')
+            ax[0].set_ylabel('Minerals (xol%)')
             ax[0].set_title('Moles of mineral')
             ax[0].set_xlabel('Reaction progress (log zi)')
             # ax[0].set_ylim([-8,1])
             if not self.solid_solutions.empty:
                 for mi in self.checked_solid_sol_list:
-                    ax[1].plot(self.solid_solutions.index[1:], self.solid_solutions[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
+                    ax[1].plot(self.solid_solutions.index[1:],
+                               self.solid_solutions[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
                 ax[1].legend()
                 ax[1].set_ylabel('Molar proportion')
                 ax[1].set_xlabel('Reaction progress (log zi)')
@@ -727,12 +802,14 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             fig2, axis = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
             for sp in self.checked_species_conc_list:
-                axis[0].plot(self.species_concs_show.index[1:], self.species_concs_show[sp].iloc[1:], '-o', lw=3, ms=2.5, label=sp)
+                axis[0].plot(self.species_concs_show.index[1:],
+                             self.species_concs_show[sp].iloc[1:], '-o', lw=3, ms=2.5, label=sp)
             axis[0].legend()
             axis[0].set_ylabel('Concentration (log moles)')
             axis[0].set_title('Concentration of aqueous species')
             for el in self.checked_elements_list:
-                axis[1].plot(self.elements.index[1:], self.elements[el].iloc[1:], '-o', lw=3, ms=2.5, label=el)
+                axis[1].plot(self.elements.index[1:],
+                             self.elements[el].iloc[1:], '-o', lw=3, ms=2.5, label=el)
             axis[1].legend()
             axis[1].set_ylabel('Dissolved elements (mol/kg)')
             axis[1].set_xlabel('Log reaction progress (logzi)')
@@ -750,14 +827,17 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         # Fluid-rock comparison plotting section
         elif self.tabWidget.currentIndex() == 1:
             # Reads the .csv file to link run numbers and actual fluid-rock ratios
-            self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
+            self.df = pd.read_csv(
+                self.path_folder_EQ6_outputs+'/List_F-R_ratios.csv')
             self.runs = self.df['Run #']
             self.FR_ratios = self.df['Fluid-rock ratios']
 
             # Drop the rows for the first reaction progress for all DataFrames
-            self.species_concs_to_show = self.species_concs_to_show[self.species_concs_to_show['index'].values != -999.000000]
+            self.species_concs_to_show = self.species_concs_to_show[
+                self.species_concs_to_show['index'].values != -999.000000]
             self.minerals_to_show = self.minerals_to_show[self.minerals_to_show['log zi'] != -999.0]
-            self.solid_solutions_to_show = self.solid_solutions_to_show[self.solid_solutions_to_show['log zi'] != -999.0]
+            self.solid_solutions_to_show = self.solid_solutions_to_show[
+                self.solid_solutions_to_show['log zi'] != -999.0]
             self.elements_to_show = self.elements_to_show[self.elements_to_show['Log zi'] != -999.0]
             self.pH_to_show = self.pH_to_show[self.pH_to_show['log zi'] != -999.0]
             self.fO2_to_show = self.fO2_to_show[self.fO2_to_show['log zi'] != -999.0]
@@ -791,11 +871,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                         self.logzi = self.fO2_to_show['log zi']
                         self.FR_ratios = self.fO2_to_show['F-R ratio']
 
-
                     # Plotting section
                     fig = plt.figure()
                     ax = plt.axes(projection='3d')
-                    surf  = ax.plot_trisurf(self.logzi, self.FR_ratios, self.var_to_plot, label=self.name_var1_to_plot)
+                    surf = ax.plot_trisurf(
+                        self.logzi, self.FR_ratios, self.var_to_plot, label=self.name_var1_to_plot)
                     surf._edgecolors2d = surf._edgecolor3d
                     surf._facecolors2d = surf._facecolor3d
                     # ax.set_zlim(-5, 0)
@@ -858,12 +938,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                         self.logzi = self.fO2_to_show['log zi']
                         self.FR_ratios = self.fO2_to_show['F-R ratio']
 
-
                     # Plotting section
                     fig = plt.figure()
                     ax = plt.axes(projection='3d')
-                    surf1 = ax.plot_trisurf(self.logzi, self.FR_ratios, self.var1_to_plot, label=self.name_var1_to_plot)
-                    surf2 = ax.plot_trisurf(self.logzi, self.FR_ratios, self.var2_to_plot, label=self.name_var2_to_plot)
+                    surf1 = ax.plot_trisurf(
+                        self.logzi, self.FR_ratios, self.var1_to_plot, label=self.name_var1_to_plot)
+                    surf2 = ax.plot_trisurf(
+                        self.logzi, self.FR_ratios, self.var2_to_plot, label=self.name_var2_to_plot)
                     surf1._edgecolors2d = surf1._edgecolor3d
                     surf1._facecolors2d = surf1._facecolor3d
                     surf2._edgecolors2d = surf2._edgecolor3d
@@ -885,7 +966,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.checked_elements_list = []
                 self.checked_items = []
                 for i in range(self.EQ6_species_Mode2.gridLayout_mode2.count()):
-                    chBox = self.EQ6_species_Mode2.gridLayout_mode2.itemAt(i).widget()
+                    chBox = self.EQ6_species_Mode2.gridLayout_mode2.itemAt(
+                        i).widget()
                     if not chBox.staticMetaObject.className() == 'QLabel':
                         if chBox.isChecked():
                             self.checked_items.append(chBox.text())
@@ -894,24 +976,29 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 for i in range(len(self.checked_items)):
                     if not self.solid_solutions_to_show_mode2.empty:
                         if self.checked_items[i] in self.solid_solutions_to_show_mode2.columns:
-                            self.checked_solid_sol_list.append(self.checked_items[i])
+                            self.checked_solid_sol_list.append(
+                                self.checked_items[i])
                     if self.checked_items[i] in self.minerals_to_show_mode2.columns:
-                        self.checked_minerals_list.append(self.checked_items[i])
+                        self.checked_minerals_list.append(
+                            self.checked_items[i])
                     elif self.checked_items[i] in self.species_concs_to_show_mode2.columns:
-                        self.checked_species_conc_list.append(self.checked_items[i])
+                        self.checked_species_conc_list.append(
+                            self.checked_items[i])
                     elif self.checked_items[i] in self.elements_to_show_mode2.columns:
-                        self.checked_elements_list.append(self.checked_items[i])
-
+                        self.checked_elements_list.append(
+                            self.checked_items[i])
 
                 # Plotting section for Mode 2
                 fig1, ax = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
                 for mi in self.checked_minerals_list:
-                    ax[0].plot(self.FR_ratios, self.minerals_to_show_mode2[mi], label=mi)
+                    ax[0].plot(self.FR_ratios,
+                               self.minerals_to_show_mode2[mi], label=mi)
                 ax[0].legend()
-                ax[0].set_ylabel('Minerals (log moles)')
+                ax[0].set_ylabel('Minerals (vol%)')
                 ax[0].set_title('Moles of mineral')
                 for mi in self.checked_solid_sol_list:
-                    ax[1].plot(self.FR_ratios, self.solid_solutions_to_show_mode2[mi], label=mi)
+                    ax[1].plot(
+                        self.FR_ratios, self.solid_solutions_to_show_mode2[mi], label=mi)
                 ax[1].legend()
                 ax[1].set_ylabel('Molar proportion')
                 ax[1].set_xlabel('Fluid-rock ratio')
@@ -920,21 +1007,25 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
                 fig2, axis = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
                 for sp in self.checked_species_conc_list:
-                    axis[0].plot(self.FR_ratios, self.species_concs_to_show_mode2[sp], label=sp)
+                    axis[0].plot(
+                        self.FR_ratios, self.species_concs_to_show_mode2[sp], label=sp)
                 axis[0].legend()
                 axis[0].set_ylabel('Concentration (log moles)')
                 axis[0].set_title('Concentration of aqueous species')
                 for el in self.checked_elements_list:
-                    axis[1].plot(self.FR_ratios, self.elements_to_show_mode2[el], label=el)
+                    axis[1].plot(self.FR_ratios,
+                                 self.elements_to_show_mode2[el], label=el)
                 axis[1].legend()
                 axis[1].set_ylabel('Dissolved elements (mol/kg)')
                 axis[1].set_xlabel('Fluid-rock ratio')
                 fig2.tight_layout()
 
                 fig3, axes = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
-                axes[0].plot(self.FR_ratios, self.pH_to_show_mode2['pH'], '-o', lw=3, ms=2.5)
+                axes[0].plot(self.FR_ratios,
+                             self.pH_to_show_mode2['pH'], '-o', lw=3, ms=2.5)
                 axes[0].set_ylabel('pH')
-                axes[1].plot(self.FR_ratios, self.fO2_to_show_mode2['fO2'], '-o', lw=3, ms=2.5)
+                axes[1].plot(self.FR_ratios,
+                             self.fO2_to_show_mode2['fO2'], '-o', lw=3, ms=2.5)
                 axes[1].set_ylabel(r"$f_{O2}$")
                 axes[1].set_xlabel('Fluid-rock ratio')
                 fig3.tight_layout()
@@ -944,35 +1035,43 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             # Take the data for the variable to plot as a list of values
             if self.variable == 1:
-                self.to_plot = self.species_concs_to_show[[self.var_to_plot, 'Run #']]
+                self.to_plot = self.species_concs_to_show[[
+                    self.var_to_plot, 'Run #']]
             elif self.variable == 2:
-                self.to_plot = self.minerals_to_show[[self.var_to_plot, 'Run #']]
+                self.to_plot = self.minerals_to_show[[
+                    self.var_to_plot, 'Run #']]
             elif self.variable == 3:
-                self.to_plot = self.solid_solutions_to_show[[self.var_to_plot, 'Run #']]
+                self.to_plot = self.solid_solutions_to_show[[
+                    self.var_to_plot, 'Run #']]
             elif self.variable == 4:
                 self.to_plot = self.pH_to_show[['pH', 'Run #']]
             elif self.variable == 5:
                 self.to_plot = self.fO2_to_show[['fO2', 'Run #']]
 
-            
             # Create the values to plot
-            # Reads the .csv file to link run numbers and actual fluid-rock ratios
-            self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_proportions.csv')
+            # Reads the .csv file to link run numbers and actual ternary proportions
+            self.df = pd.read_csv(
+                self.path_folder_EQ6_outputs+'/List_proportions.csv')
             self.runs = self.df['Run #']
             self.val_to_plot = []
             for i in range(len(self.runs)):
-                self.run = self.to_plot.loc[self.to_plot['Run #'].values == self.runs.iloc[i]]
+                self.run = self.to_plot.loc[self.to_plot['Run #'].values ==
+                                            self.runs.iloc[i]]
                 if self.variable == 1:
-                    self.val_to_plot.append(10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
+                    self.val_to_plot.append(
+                        10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
                 elif self.variable == 2:
-                    self.val_to_plot.append(self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    self.val_to_plot.append(
+                        self.run[self.var_to_plot].iloc[self.logzi_to_plot])
                 elif self.variable == 3:
-                    self.val_to_plot.append(self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    self.val_to_plot.append(
+                        self.run[self.var_to_plot].iloc[self.logzi_to_plot])
                 elif self.variable == 4:
-                    self.val_to_plot.append(self.run['pH'].iloc[self.logzi_to_plot])
+                    self.val_to_plot.append(
+                        self.run['pH'].iloc[self.logzi_to_plot])
                 elif self.variable == 5:
-                    self.val_to_plot.append(10 ** (self.run['fO2'].iloc[self.logzi_to_plot]))
-
+                    self.val_to_plot.append(
+                        self.run['fO2'].iloc[self.logzi_to_plot])
 
             ## Boundary and Gridlines
             scale = 100
@@ -987,16 +1086,14 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             tax.right_corner_label(self.name_A, fontsize=fontsize)
             tax.top_corner_label(self.name_B, fontsize=fontsize)
             tax.left_corner_label(self.name_C, fontsize=fontsize)
-            # tax.right_corner_label('Cpx', fontsize=fontsize)
-            # tax.top_corner_label('Ol', fontsize=fontsize)
-            # tax.left_corner_label('Opx  ', fontsize=fontsize)
 
             # Set ticks
             tax.ticks(axis='lbr', multiple=10, linewidth=1, offset=0.025)
             tax.get_axes().axis('off')
 
             # Plots points
-            tax.scatter(self.points, vmax=max(self.val_to_plot), colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
+            tax.scatter(self.points, vmin=min(self.val_to_plot), vmax=max(self.val_to_plot),
+                        colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
             # tax.scatter(self.points, vmax=0.01, colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
             if self.variable == 1:
                 plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
@@ -1010,16 +1107,59 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             elif self.variable == 4:
                 plt.text(0, 85, 'pH', fontsize=fontsize)
             elif self.variable == 5:
-                plt.text(0, 85, r"$f_{O_2}$", fontsize=fontsize)
-            
+                plt.text(0, 85, r"log $f_{O_2}$", fontsize=fontsize)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
 
+        # Single fluid-rock ratio plotting section
+        if self.tabWidget.currentIndex() == 3:
+
+            # Take the data for the variable to plot as a list of values
+            self.to_plot = self.isotopes[[
+                self.var_to_plot, 'Run #']]
+
+            # Create the values to plot
+            # Reads the .csv file to link run numbers and actual ternary proportions
+            self.df = pd.read_csv(
+                self.path_folder_EQ6_outputs+'/List_proportions.csv')
+            self.runs = self.df['Run #']
+            self.val_to_plot = []
+            for i in range(len(self.runs)):
+                self.run = self.to_plot.loc[self.to_plot['Run #'].values ==
+                                            self.runs.iloc[i]]
+                self.val_to_plot.append(
+                    self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+
+            ## Boundary and Gridlines
+            scale = 100
+            figure, tax = ternary.figure(scale=scale)
+
+            # Draw Boundary and Gridlines
+            tax.boundary(linewidth=2.0)
+            tax.gridlines(color="black", multiple=5)
+
+            # Set Axis labels and Title
+            fontsize = 12
+            tax.right_corner_label(self.name_A, fontsize=fontsize)
+            tax.top_corner_label(self.name_B, fontsize=fontsize)
+            tax.left_corner_label(self.name_C, fontsize=fontsize)
+
+            # Set ticks
+            tax.ticks(axis='lbr', multiple=10, linewidth=1, offset=0.025)
+            tax.get_axes().axis('off')
+
+            # Plots points
+            tax.scatter(self.points, vmin=min(self.val_to_plot), vmax=max(self.val_to_plot),
+                        colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
+            # tax.scatter(self.points, vmax=0.01, colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
+            plt.text(-25, 90, u'$\delta ^{13}C$ $(‰)$', fontsize=fontsize)
+            plt.text(-25, 85, self.var_to_plot, fontsize=fontsize)
+
         # Show the window with the plot
         if self.tabWidget.currentIndex() <= 1:
             plt.show()
-        elif self.tabWidget.currentIndex() == 2:
+        elif self.tabWidget.currentIndex() >= 2:
             ternary.plt.show()
 
     def animation(self):
@@ -1027,28 +1167,33 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         # Take the data for the variable to plot as a list of values
         if self.variable == 1:
-            self.to_plot = self.species_concs_to_show[[self.var_to_plot, 'Run #']]
+            self.to_plot = self.species_concs_to_show[[
+                self.var_to_plot, 'Run #']]
         elif self.variable == 2:
             self.to_plot = self.minerals_to_show[[self.var_to_plot, 'Run #']]
         elif self.variable == 3:
-            self.to_plot = self.solid_solutions_to_show[[self.var_to_plot, 'Run #']]
+            self.to_plot = self.solid_solutions_to_show[[
+                self.var_to_plot, 'Run #']]
         elif self.variable == 4:
             self.to_plot = self.pH_to_show[['pH', 'Run #']]
         elif self.variable == 5:
             self.to_plot = self.fO2_to_show[['fO2', 'Run #']]
         self.max_to_plot = np.max(self.to_plot[self.var_to_plot])
 
-        for j in range(-10,0):
-            
+        for j in range(-10, 0):
+
             # Create the values to plot
             # Reads the .csv file to link run numbers and actual fluid-rock ratios
-            self.df = pd.read_csv(self.path_folder_EQ6_outputs+'/List_proportions.csv')
+            self.df = pd.read_csv(
+                self.path_folder_EQ6_outputs+'/List_proportions.csv')
             self.runs = self.df['Run #']
             self.val_to_plot = []
             for i in range(len(self.runs)):
-                self.run = self.to_plot.loc[self.to_plot['Run #'].values == self.runs.iloc[i]]
+                self.run = self.to_plot.loc[self.to_plot['Run #'].values ==
+                                            self.runs.iloc[i]]
                 if self.variable == 1:
-                    self.val_to_plot.append(10 ** (self.run[self.var_to_plot].iloc[j]))
+                    self.val_to_plot.append(
+                        10 ** (self.run[self.var_to_plot].iloc[j]))
                 elif self.variable == 2:
                     self.val_to_plot.append(self.run[self.var_to_plot].iloc[j])
                 elif self.variable == 3:
@@ -1080,24 +1225,27 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             tax.get_axes().axis('off')
 
             # Plots points
-            tax.scatter(self.points, vmax=self.max_to_plot, colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
-            tax.set_title(self.var_to_plot + ' mode (vol%)\n\n', fontsize=fontsize)
-
+            tax.scatter(self.points, vmax=self.max_to_plot, colormap=plt.cm.viridis,
+                        colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
+            tax.set_title(self.var_to_plot +
+                          ' mode (vol%)\n\n', fontsize=fontsize)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
 
             # Show the window with the plot
-            figure.savefig(self.path_folder_EQ6_outputs + '/Ternary' + str(j) + '.png')
+            figure.savefig(self.path_folder_EQ6_outputs +
+                           '/Ternary' + str(j) + '.png')
 
         plt.close()
         fig = plt.figure()
         img = []
-        for j in range(-10,0):
-            img.append(self.path_folder_EQ6_outputs + '/Ternary' + str(j) + '.png') # some array of images
+        for j in range(-10, 0):
+            img.append(self.path_folder_EQ6_outputs + '/Ternary' +
+                       str(j) + '.png')  # some array of images
         for i in range(len(img)):
             ims = plt.imread(img[i])
-        frames = [] # for storing the generated images
+        frames = []  # for storing the generated images
         for i in range(len(img)):
             ims = plt.imread(img[i])
             frames.append([plt.imshow(ims, animated=True)])
@@ -1127,7 +1275,6 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
         self.home()
 
-
     def home(self):
         """ Connect the GUI to the different functions """
         self.actionQuit.triggered.connect(self.close_application)
@@ -1135,23 +1282,30 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.actionEQ6_Figure.triggered.connect(self.EQ6_species)
 
         # Signals for fluid-rock ratios tab
-        self.pushButton_FR_folder_EQ3.clicked.connect(self.folder_browse_FR_EQ3)
-        self.pushButton_FR_folder_EQ6.clicked.connect(self.folder_browse_FR_EQ6)
+        self.pushButton_FR_folder_EQ3.clicked.connect(
+            self.folder_browse_FR_EQ3)
+        self.pushButton_FR_folder_EQ6.clicked.connect(
+            self.folder_browse_FR_EQ6)
         self.pushButton_FR_run.clicked.connect(self.Run_FR)
-        self.lineEdit_FR_current_ratio.editingFinished.connect(self.def_initial_ratio_FR)
-        self.lineEdit_FR_high_ratio.editingFinished.connect(self.def_high_ratio_FR)
-        self.lineEdit_FR_nb_ratios.editingFinished.connect(self.def_nb_ratios_FR)
+        self.lineEdit_FR_current_ratio.editingFinished.connect(
+            self.def_initial_ratio_FR)
+        self.lineEdit_FR_high_ratio.editingFinished.connect(
+            self.def_high_ratio_FR)
+        self.lineEdit_FR_nb_ratios.editingFinished.connect(
+            self.def_nb_ratios_FR)
 
         # Signals for ternary tab
-        self.pushButton_ternary_folder_EQ3.clicked.connect(self.folder_browse_ter_EQ3)
-        self.pushButton_ternary_folder_EQ6.clicked.connect(self.folder_browse_ter_EQ6)
+        self.pushButton_ternary_folder_EQ3.clicked.connect(
+            self.folder_browse_ter_EQ3)
+        self.pushButton_ternary_folder_EQ6.clicked.connect(
+            self.folder_browse_ter_EQ6)
         self.comboBox_min1_name.activated.connect(self.def_min1_ter)
         self.comboBox_min2_name.activated.connect(self.def_min2_ter)
         self.comboBox_min3_name.activated.connect(self.def_min3_ter)
-        self.lineEdit_ternary_FR.editingFinished.connect(self.def_ternary_ratio_FR)
+        self.lineEdit_ternary_FR.editingFinished.connect(
+            self.def_ternary_ratio_FR)
         self.comboBox_resolution_ter.activated.connect(self.def_resolution_ter)
         self.pushButton_ternary_run.clicked.connect(self.Run_ter)
-
 
     def close_application(self):
         """ Display a message if the user click "Quit Auto_EQ36 to make sure the user wants to quit the application" """
@@ -1172,24 +1326,28 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             Run_type_value = 1
         elif currentIndex == 1:
             Run_type_value = 2
-        elif currentIndex ==2:
+        elif currentIndex == 2:
             Run_type_value = 3
 
     def folder_browse_FR_EQ3(self):
         # Get the path for the EQ3 folder for fluid-rock ratios mode
-        self.path_folder_FR_EQ3 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for fluid/rock ratio batches
+        self.path_folder_FR_EQ3 = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for fluid/rock ratio batches
 
     def folder_browse_FR_EQ6(self):
         # Get the path for the EQ6 folder for fluid-rock ratios mode
-        self.path_folder_FR_EQ6 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for fluid/rock ratio batches
+        self.path_folder_FR_EQ6 = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for fluid/rock ratio batches
 
     def folder_browse_ter_EQ3(self):
         # Get the path for the EQ3 folder for ternary mode
-        self.path_folder_ternary_EQ3 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for ternary composition batches
+        self.path_folder_ternary_EQ3 = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ3 files", "Desktop")  # Path for EQ3 folder for ternary composition batches
 
     def folder_browse_ter_EQ6(self):
         # Get the path for the EQ6 folder for ternary mode
-        self.path_folder_ternary_EQ6 = QFileDialog.getExistingDirectory(self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for ternary composition batches
+        self.path_folder_ternary_EQ6 = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ6 files", "Desktop")  # Path for EQ6 folder for ternary composition batches
 
         # Get the name of the minerals from the input fil to populate the comboboxes
         input_eq6 = open(self.path_folder_ternary_EQ6 + '/input', 'r')
@@ -1245,7 +1403,8 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
     def Run_FR(self):
         """ Launch the script that automatize the batch run of EQ3-6 with different fluid/rock ratios """
-        Auto_FR_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6, self.nb_ratios, self.current_ratio, self.high_ratio)
+        Auto_FR_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6,
+                                 self.nb_ratios, self.current_ratio, self.high_ratio)
 
     def Run_ter(self):
         """ Launch the script that automatize the batch run of EQ3-6 with different ternary compositions """
@@ -1254,7 +1413,8 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.minerals_ter = [self.min1, self.min2, self.min3]
 
         # Execute the computation
-        Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6, self.resolution, self.ter_FR_ratio, self.minerals_ter)
+        Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
+                                  self.resolution, self.ter_FR_ratio, self.minerals_ter)
 
     def EQ6_species(self):
         """ Launch the window to plot the outputs of EQ6 """
