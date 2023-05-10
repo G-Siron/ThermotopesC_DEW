@@ -4,6 +4,11 @@ import pandas as pd
 from PyQt5.QtWidgets import QMessageBox
 
 
+def fractionation(T_K, Ap, A, B, C):
+    Frac_factor = Ap * (10**8/T_K**3)+A * (10**6/T_K**2)+B * (10**3/T_K)+C
+    return Frac_factor
+
+
 # def run_EQ3(path_folder_EQ3):
 #     """ Run EQ3 from the folder EQ3run """
 #     os.chdir(path_folder_EQ3)  # Set EQ3 folder as working directory
@@ -106,6 +111,8 @@ from PyQt5.QtWidgets import QMessageBox
 
 def computeisotopic(path_EQ6, d13C):
 
+    d13C_fluid = d13C[0]
+
     # Check how many minerals
     if len(d13C) == 1:
         nb_min = 0
@@ -118,25 +125,78 @@ def computeisotopic(path_EQ6, d13C):
     Factors = pd.read_csv('Fractionations_factors.csv')
 
     # Reads the aqueous species database
-    MolalitiesAqueous = pd.read_csv(path_EQ6 + '/Aqueous_species_conc.csv')
+    MolalitiesAqueous = pd.read_csv(
+        path_EQ6 + '/Aqueous_species_conc.csv')
+
+    MolalitiesAqueousRun = pd.read_csv(
+        path_EQ6 + '/Aqueous_species_conc.csv')
+
+    MolalitesCO2 = MolalitiesAqueous['CO2(AQ)'].values
 
     # Remove all non C species
-    for i in MolalitiesAqueous.columns:
-        if MolalitiesAqueous.columns[i] is not Factors.columns:
-            MolalitiesAqueous = MolalitiesAqueous.drop([i], axis=1)
-    print(MolalitiesAqueous.columns)
+    col_keep = []
+    for m in MolalitiesAqueous.columns:
+        for i in Factors['Aqueous species']:
+            if i == m:
+                col_keep.append(m)
+    col_keep = list(dict.fromkeys(col_keep))
+    col_keep.append('CO2(AQ)')
+    col_keep.append('Run #')
+    MolalitiesAqueous = MolalitiesAqueous[col_keep]
 
-    # run_EQ3(path_EQ3)
-    # read_EQ3_output()
-    # modify_EQ6_input(path_EQ6)
-    # ratios, initial_ratio = create_ratios_EQ6(
-    #     nb_ratios, current_ratio, last_ratio)
-    # iterations = create_inputs_EQ6(ratios, initial_ratio, path_EQ6)
-    # run_EQ6(iterations, path_EQ6)
-    # out_FR = pd.DataFrame({'Run #': iterations, 'Fluid-rock ratios': ratios})
-    # out_FR.to_csv('EQ6_outputs/List_F-R_ratios.csv', index=False)
+    # Remove all non C species
+    col_keep = []
+    for m in MolalitiesAqueousRun.columns:
+        for i in Factors['Aqueous species']:
+            if i == m:
+                col_keep.append(m)
+    col_keep = list(dict.fromkeys(col_keep))
+    MolalitiesAqueousRun = MolalitiesAqueousRun[col_keep]
+
+    Frac = []
+    for i in MolalitiesAqueousRun.columns:
+        FactorSpecies = Factors[Factors['Aqueous species'].astype(
+            str).str.contains(i, regex=False)]
+        Frac.append(fractionation(723, FactorSpecies.Ap, FactorSpecies.A,
+                                  FactorSpecies.B, FactorSpecies.C))
+    Fract = np.asarray(Frac)
+    Fractionat = []
+    for i in range(len(Fract)):
+        Fractionat.append(float(Fract[i]))
+
+    Factors = pd.DataFrame(
+        {'Aqueous species': MolalitiesAqueousRun.columns, 'Frac. factor': Fractionat})
+
+    IsotopicData = []
+    for i in range(np.max(MolalitiesAqueous['Run #'])+1):
+        Run_i = MolalitiesAqueous[MolalitiesAqueous['Run #'] == i]
+
+        for j in range(len(Run_i)):
+            Molalites = []
+            for k in Factors['Aqueous species']:
+                Molalites.append(10**(Run_i[k].iloc[j]))
+            n_C_tot = np.sum(Molalites) + \
+                10**(Run_i['CO2(AQ)'].iloc[j])
+            MolarFractions = []
+            for k in Factors['Aqueous species']:
+                MolarFractions.append(
+                    10**(Run_i[k].iloc[j])/n_C_tot)
+
+            # Compute d13C CO2
+            FractionationFactors = Factors['Frac. factor'].values
+            Multipliers = np.asarray(MolarFractions) * \
+                np.asarray(FractionationFactors)
+            d13C_CO2 = d13C_fluid - np.sum(Multipliers)
+            for k in range(len(Factors['Aqueous species'])):
+                d13C = d13C_CO2 + Factors['Frac. factor'].iloc[k]
+                Run_i[MolalitiesAqueousRun.columns[k]].iloc[j] = d13C
+                Run_i['CO2(AQ)'].iloc[j] = d13C_CO2
+        IsotopicData.append(Run_i)
+
+    IsotopicDataAll = pd.concat(IsotopicData)
+    IsotopicDataAll.to_csv('Isotopic_Data.csv', index=False)
 
 
 if __name__ == '__main__':
     computeisotopic(
-        '/Users/guillaumesiron/Python_scripts/EQ3-6/EQ6run/EQ6_outputs_high_res_FR1_Cl001', [0])
+        '/Users/guillaumesiron/Python_scripts/EQ3-6/EQ6run/EQ6_outputs_high_res_FR10_Cl001', [0])
