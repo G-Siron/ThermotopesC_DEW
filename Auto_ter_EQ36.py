@@ -4,9 +4,6 @@ import pandas as pd
 import os
 
 
-
-
-
 def run_EQ3(path_folder_EQ3):
     """ Run EQ3 from the folder EQ3run """
     os.chdir(path_folder_EQ3)  # Set EQ3 folder as working directory
@@ -55,7 +52,7 @@ def modify_EQ6_input(path_folder_EQ6, EQ3_fluid):
         for i in range(len(EQ3_fluid)):
             new_file.write(EQ3_fluid[i])
     new_file.close()
-    
+
 
 def EQ6_input_data():
     """ Get:
@@ -85,8 +82,7 @@ def EQ6_input_data():
         elif 'morr=' in line:
             moles.append(float(line.split(' ')[12]))
 
-    Input = pd.DataFrame({'Minerals' : minerals, 'Moles' : moles})
-
+    Input = pd.DataFrame({'Minerals': minerals, 'Moles': moles})
 
     for i in range(len(text_input)):
         if 'nrct=' in text_input[i]:
@@ -101,7 +97,7 @@ def EQ6_input_data():
     # Get the lines where end-members of solid solutions are
     line_end_members = []
     for i in range(len(solid_sol)):
-        line_end_members.append(list(range(line_SS[i]+3,line_SS_end[i+1]-1)))
+        line_end_members.append(list(range(line_SS[i]+3, line_SS_end[i+1]-1)))
 
     # Get the end-members names and proportions and to which solid solutions they belong
     end_members_names = []
@@ -120,19 +116,22 @@ def EQ6_input_data():
     array2 = np.array(prop_pure)
     prop = np.concatenate((array1, array2.T))
     minerals = solid_solution_names + pure
-    df = pd.DataFrame({'Minerals' : minerals, 'End-member' : phases, 'Proportions' : prop})
+    df = pd.DataFrame(
+        {'Minerals': minerals, 'End-member': phases, 'Proportions': prop})
 
     # create a new column to df to store the moles of each solid solution read in the input file
     Single_min = []
     for i in range(len(Input['Minerals'])):
         name = Input['Minerals'].iloc[i]
-        mineral = df[df['Minerals'].astype(str).str.contains(name, regex=False)]
+        mineral = df[df['Minerals'].astype(
+            str).str.contains(name, regex=False)]
         mineral['Input_moles'] = Input.loc[i, 'Moles']
         Single_min.append(mineral)
 
     data = pd.concat(Single_min)
 
     return data
+
 
 def EQ6_output_data(data):
     """ Reads the test output to get the moles, grams and volume for each end-member or minerals"""
@@ -176,6 +175,7 @@ def EQ6_output_data(data):
 
     return data
 
+
 def FR_calculator(data, FR_ratio, mode):
     """ Compute either the volume percent of each mineral (mode=1)
     or the moles to use as input for EQ6 (mode=2).
@@ -207,14 +207,15 @@ def FR_calculator(data, FR_ratio, mode):
         Mass = []
         Moles_mass_tot = []
     for i in solid_solutions:
-        mineral = data[data['Minerals'].astype(str).str.contains(i, regex=False)]
+        mineral = data[data['Minerals'].astype(
+            str).str.contains(i, regex=False)]
         molar_weight_prop = []
         molar_volume_prop = []
         for j in range(len(mineral['Minerals'])):
-            # molar_weight_prop.append(mineral.loc[j, 'molar_weight'] * float(mineral.loc[j, 'Proportions']))
-            molar_weight_prop.append(mineral['molar_weight'].iloc[j] * float(mineral['Proportions'].iloc[j]))
-            # print('Test')
-            molar_volume_prop.append(mineral['molar_volume'].iloc[j] * float(mineral['Proportions'].iloc[j]))
+            molar_weight_prop.append(
+                mineral['molar_weight'].iloc[j] * float(mineral['Proportions'].iloc[j]))
+            molar_volume_prop.append(
+                mineral['molar_volume'].iloc[j] * float(mineral['Proportions'].iloc[j]))
         molar_weight_SS = np.sum(molar_weight_prop)
         molar_volume_SS = np.sum(molar_volume_prop)
         Moles_mass = 1000 / FR_ratio / molar_weight_SS
@@ -223,25 +224,29 @@ def FR_calculator(data, FR_ratio, mode):
         if mode == 1:
             Moles = mineral['Input_moles'].iloc[0]
             Mass_percent = Moles / Moles_mass
-            Volume.append(Mass_percent * molar_volume_SS / (FR_ratio * 1000 * molar_weight_SS))
+            Volume.append(Mass_percent * molar_volume_SS /
+                          (FR_ratio * 1000 * molar_weight_SS))
         elif mode == 2:
             Vol_percent = (mineral['Vol%'].drop_duplicates()/100).values
-            Mass.append(Vol_percent * molar_weight_SS * FR_ratio * 1000/ molar_volume_SS)
+            Mass.append(Vol_percent * molar_weight_SS *
+                        FR_ratio * 1000 / molar_volume_SS)
     if mode == 1:
         Volume_tot = np.sum(Volume)
         Vol_percent = []
         for i in range(len(Volume)):
             Vol_percent.append(Volume[i] / Volume_tot)
-        new_data = pd.DataFrame({'Minerals' : solid_solutions, 'Vol%' : Vol_percent})
+        new_data = pd.DataFrame(
+            {'Minerals': solid_solutions, 'Vol%': Vol_percent})
     elif mode == 2:
         Mass_tot = np.sum(Mass)
         Moles = []
         for i in range(len(Mass)):
             Mass_percent = float(Mass[i]) / Mass_tot
             Moles.append(Mass_percent * Moles_mass_tot[i])
-        new_data = pd.DataFrame({'Minerals' : solid_solutions, 'Moles' : Moles})
+        new_data = pd.DataFrame({'Minerals': solid_solutions, 'Moles': Moles})
 
     return new_data
+
 
 def ternary_Vol_tot(data, list_minerals):
     """Use the ternary mineral names to compute the sum of their volume percentage.
@@ -250,7 +255,8 @@ def ternary_Vol_tot(data, list_minerals):
     Return the other minerals and their volume percentages in a pandas DataFrame"""
     ternary_min = []
     for i in list_minerals:
-        mineral = data[data['Minerals'].astype(str).str.contains(i, regex=False)]
+        mineral = data[data['Minerals'].astype(
+            str).str.contains(i, regex=False)]
         ternary_min.append(mineral['Vol%'])
     tot_min = np.sum(ternary_min)
 
@@ -261,7 +267,7 @@ def ternary_Vol_tot(data, list_minerals):
             add_min_name.append(data['Minerals'].iloc[i])
             add_min_vol.append(100 * data['Vol%'].iloc[i])
 
-    add_min = pd.DataFrame({'Minerals' : add_min_name, 'Vol%' : add_min_vol})
+    add_min = pd.DataFrame({'Minerals': add_min_name, 'Vol%': add_min_vol})
 
     return tot_min, add_min
 
@@ -273,16 +279,16 @@ def create_comp_EQ6(resolution, list_minerals):
 
     # Create a list with data in tuples of 3
     if resolution == 1:
-        Initial = np.linspace(0,100,11)
+        Initial = np.linspace(0, 100, 11)
         # runs = np.linspace(0, 65, 66)
     elif resolution == 2:
-        Initial = np.linspace(0,100,21)
+        Initial = np.linspace(0, 100, 21)
         # runs = np.linspace(0, 230, 231)
     elif resolution == 3:
-        Initial = np.linspace(0,100,41)
+        Initial = np.linspace(0, 100, 41)
         # runs = np.linspace(0, 860, 861)
     elif resolution == 4:
-        Initial = np.linspace(0,100,101)
+        Initial = np.linspace(0, 100, 101)
     A = []
     B = []
     C = []
@@ -298,9 +304,11 @@ def create_comp_EQ6(resolution, list_minerals):
 
     # Creates a panda dataframe with each row being a run #
     runs = np.linspace(0, len(A)-1, len(A))
-    proportions = pd.DataFrame({'Run #' : runs, list_minerals[0] : A, list_minerals[1] : B, list_minerals[2] : C})
+    proportions = pd.DataFrame(
+        {'Run #': runs, list_minerals[0]: A, list_minerals[1]: B, list_minerals[2]: C})
 
     return proportions
+
 
 def actual_comp_EQ6(proportions, vol_tot, add_min):
     """ Multiply the three minerals by the total volume percent they actually represent, then add the other minerals
@@ -308,19 +316,20 @@ def actual_comp_EQ6(proportions, vol_tot, add_min):
     Return a pandas DataFrame with the actual volume percentages of all minerals for each runs"""
 
     # Creates an empty DataFrame to store the new proportions
-    actual_prop = pd.DataFrame({'Run #' : proportions['Run #']})
+    actual_prop = pd.DataFrame({'Run #': proportions['Run #']})
 
     # Creates the actual proportions for the three minerals of the ternary
     for i in proportions.columns[1:]:
         new_proportions = proportions[i] * vol_tot
         actual_prop = actual_prop.assign(Prop=new_proportions)
-        actual_prop = actual_prop.rename(columns={'Prop' : i})
+        actual_prop = actual_prop.rename(columns={'Prop': i})
 
     # Adds to the pandas DataFrame the volumes % values for the minerals that are not the three minerals of the ternary
     for i in range(len(add_min)):
         Vector_add_min = add_min['Vol%'].iloc[i] * np.ones(len(actual_prop))
         actual_prop = actual_prop.assign(Add_min=Vector_add_min)
-        actual_prop = actual_prop.rename(columns={'Add_min' : add_min['Minerals'].iloc[i]})
+        actual_prop = actual_prop.rename(
+            columns={'Add_min': add_min['Minerals'].iloc[i]})
 
     return actual_prop
 
@@ -340,7 +349,7 @@ def create_inputs_EQ6(ternary_pts):
             if ternary_pts['Minerals'].iloc[j] in input_EQ6[i]:
                 line = input_EQ6[i+2].strip()
                 columns = line.split(' ')
-                str_new_mole = "%.2f" %(ternary_pts['Moles'].iloc[j])
+                str_new_mole = "%.3f" % (ternary_pts['Moles'].iloc[j])
                 columns[6] = str_new_mole
                 columns_new = str('      ') + ' '.join(columns) + str('\n')
                 lines_moles.append(columns_new)
@@ -355,7 +364,6 @@ def create_inputs_EQ6(ternary_pts):
             file_EQ6_out.write(input_EQ6[i])
     file_EQ6_out.close()
 
-    
 
 def Run_EQ6(nb_comp):
     """ Iterates through EQ6 inputs with differrent fluid/rock ratios """
@@ -413,7 +421,8 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
         Single_min = []
         for j in Actual_prop.columns:
             # mineral = Data_2[Data_2['Minerals'].astype(str).str.contains(Actual_prop.columns[j], regex=False)]
-            mineral = Data_2[Data_2['Minerals'].astype(str).str.contains(j, regex=False)]
+            mineral = Data_2[Data_2['Minerals'].astype(
+                str).str.contains(j, regex=False)]
             mineral['Vol%'] = Actual_prop[j].iloc[i]
             # mineral['Vol%'] = Actual_prop.loc[i,j]
             Single_min.append(mineral)
