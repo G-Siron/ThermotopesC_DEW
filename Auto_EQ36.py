@@ -228,8 +228,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 # Update the progress bar
                 Advance = 100 * i / len(self.runs)
                 self.progressBar_read.setValue(int(Advance))
-                float_i = float(i)
-                print(i)
 
                 # Reads the data using the output_eq6 class and the Mode_computation script
                 self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
@@ -1073,7 +1071,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     self.val_to_plot.append(
                         self.run['fO2'].iloc[self.logzi_to_plot])
 
-            ## Boundary and Gridlines
+            # Boundary and Gridlines
             scale = 100
             figure, tax = ternary.figure(scale=scale)
 
@@ -1131,7 +1129,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.val_to_plot.append(
                     self.run[self.var_to_plot].iloc[self.logzi_to_plot])
 
-            ## Boundary and Gridlines
+            # Boundary and Gridlines
             scale = 100
             figure, tax = ternary.figure(scale=scale)
 
@@ -1203,7 +1201,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 elif self.variable == 5:
                     self.val_to_plot.append(10 ** (self.run['fO2'].iloc[j]))
 
-            ## Boundary and Gridlines
+            # Boundary and Gridlines
             scale = 100
             figure, tax = ternary.figure(scale=scale)
 
