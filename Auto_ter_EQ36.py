@@ -416,9 +416,8 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
     Actual_prop = actual_comp_EQ6(Proportions, tot_min, add_min)
 
     # Compute the moles from the volume percentage for each run
-    iterations = []
+    iterations = range(len(Actual_prop))
     for i in range(len(Actual_prop)):
-        iterations.append(i)
         Single_min = []
         for j in Actual_prop.columns:
             # mineral = Data_2[Data_2['Minerals'].astype(str).str.contains(Actual_prop.columns[j], regex=False)]
@@ -434,12 +433,3 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
 
     Run_EQ6(iterations)
     Proportions.to_csv('EQ6_outputs/List_proportions.csv', index=False)
-
-
-if __name__ == '__main__':
-    path_EQ3 = '/Users/guillaumesiron/Documents/Research/Programs/DEW_EQs/EQs_at_300-650C_10kb/EQ3run'
-    path_EQ6 = '/Users/guillaumesiron/Documents/Research/Programs/DEW_EQs/EQs_at_300-650C_10kb/EQ6run'
-    resolution = 3
-    F_R_ratio = 1
-    minerals = ['CLINOPYROXENE(SS)', 'OLIVINE(SS)', 'ORTHOPYROXENE(SS)']
-    Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals)
