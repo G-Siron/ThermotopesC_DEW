@@ -15,6 +15,7 @@ import numpy as np
 from PyQt5.QtWidgets import QApplication, QMainWindow, QFileDialog, QMessageBox, QWidget, QCheckBox, QFileDialog, QVBoxLayout, QLabel
 from PyQt5.QtCore import Qt, QRect, QCoreApplication
 import sys
+from tqdm import tqdm
 import matplotlib
 matplotlib.use('Qt5Agg')
 
@@ -223,9 +224,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.solids_tot = []                    # Created and destroyed solids
             self.pH_tot = []                        # pH
             self.fO2_tot = []                       # fO2
-            for i in range(len(self.A)):
+            for i in tqdm(range(len(self.A))):
 
                 # Update the progress bar
+                # app.processEvents()
                 Advance = 100 * i / len(self.runs)
                 self.progressBar_read.setValue(int(Advance))
 
