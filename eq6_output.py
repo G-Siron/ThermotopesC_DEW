@@ -2,7 +2,6 @@
 import linecache
 import pandas as pd
 import numpy as np
-from itertools import islice
 
 # All of this code is from Fang's EQ6 output reading and plotting notebook
 
@@ -24,6 +23,18 @@ class eq6output:
 
         self._created_destroyed_begin = None
 
+        # try:
+        #     self.read_ph(tab_filepath)
+        #     self.read_logmoles(tab_filepath)
+        #     self.read_solids(tab_filepath)
+        #     self.read_log_elements(tab_filepath)
+        #     self.read_dest_mol(tab_filepath)
+        #     self.read_dest_other(tab_filepath, self._created_destroyed_begin)
+        #     self.read_log_conc(output_filepath)
+        #     self.read_modes(output_filepath)
+        # except:
+        #     linecache.clearcache()
+        #     print("An error occured")
         self.read_ph(tab_filepath)
         self.read_logmoles(tab_filepath)
         self.read_solids(tab_filepath)
@@ -157,8 +168,7 @@ class eq6output:
 
             # Add new line(s) to existing table
             temp = pd.DataFrame(data=lines, columns=top)
-            # tab = tab.append(temp, sort=False, ignore_index=True)
-            tab = pd.concat([tab, temp])
+            tab = pd.concat([tab, temp], ignore_index=True, sort=False)
 
             # Advance index to next row of headers
             x += 3+count
@@ -209,6 +219,15 @@ class eq6output:
             print("Solid solution disabled.")
             return
 
+        # Check for lines that are second lines of the same log zi and remove them from size array
+        to_remove = []
+        for a, x in enumerate(size):
+            t = linecache.getline(tab_filepath, x).strip().split('  ')
+            if t[0] != 'log zi':
+                to_remove.append(a)
+        size = np.delete(size, to_remove)
+
+
         for a, x in enumerate(size):
 
             # Read header row
@@ -219,8 +238,10 @@ class eq6output:
                     top.append(val.strip())
 
             # Combine multi-line species names into single string
+            indexes = [4, 20, 32, 44, 56, 68, 80]
             for p, m in enumerate(top):
-                ind = linecache.getline(tab_filepath, x).index(m)
+                # ind = linecache.getline(tab_filepath, x).index(m)
+                ind = indexes[p]
                 top[p] = linecache.getline(
                     tab_filepath, x)[ind:ind+10]+linecache.getline(tab_filepath, x+1)[ind:ind+10].strip()
                 top[p] = top[p].strip()
@@ -235,12 +256,46 @@ class eq6output:
                 if v != '' and v != '\n':
                     line.append(float(v))
 
+            # Check that species are on a single line
+            t2 = linecache.getline(tab_filepath, x+1).strip().split('  ')
+            top2 = []
+            if t2[0] != 'log zi':
+                for i, val in enumerate(t2):
+                    if val != '':
+                        top2.append(val.strip())
+
+                # Combine multi-line species names into single string for second line if there are multiple lines
+                for p, m in enumerate(top2):
+                    # ind = linecache.getline(tab_filepath, x+1).index(m)
+                    ind = indexes[p+1]
+                    top2[p] = linecache.getline(
+                        tab_filepath, x+1)[ind:ind+10]+linecache.getline(tab_filepath, x+2)[ind:ind+10].strip()
+                    top2[p] = top2[p].strip()
+
+                # Advance to read numerical values
+                x += 3
+
+                # Read line of values
+                line2 = []
+                l = linecache.getline(tab_filepath, x).split(' ')
+                for j, v in enumerate(l):
+                    if v != '' and v != '\n':
+                        line2.append(float(v))
+
+                # Combine the species names of the two lines
+                for i in top2:
+                    top.append(i)
+
+                # Combine the values of the two lines
+                for j in line2:
+                    line.append(j)
+
             data = [line]
 
             # Add new line to existing table
             temp = pd.DataFrame(data=data, columns=top)
-            # tab = tab.append(temp, sort=False, ignore_index=True)
-            tab = pd.concat([tab, temp])
+            print(temp.columns)
+            tab = pd.concat([tab, temp], ignore_index=True, sort=False)
 
         # Reformat table to delete duplicates and empty rows
         tab.infer_objects()
@@ -318,7 +373,7 @@ class eq6output:
                 t = linecache.getline(tab_filepath, i).split(' ')
                 line = []
                 for j, v in enumerate(t):
-                    if v != '' and v != '\n':
+                    if v != '' and v != '\n' and v != 'nan':
                         line.append(float(v))
                 lines.append(line)
 
@@ -607,7 +662,7 @@ class eq6output:
             else:
                 df.iloc[i] = np.zeros((len(self.minerals.columns)))
 
-        # Create an empty DataFrame for rectants phases
+        # Create an empty DataFrame for reactants phases
         Data_all = np.zeros((len(line_start_grand), len(self.destroyed_reactants.columns)))
         df_all = pd.DataFrame(Data_all)
         df_all.columns = self.destroyed_reactants.columns
@@ -635,7 +690,7 @@ class eq6output:
                         df_reac[i].iloc[n] = df_all[i].iloc[n]
         
         
-        # Sum the volumes produced at every reaction progress
+        # Sum the volumes produced at every logzi
         for i in range(len(df)):
             if i > 0:
                 for j in df.columns:
@@ -659,8 +714,3 @@ class eq6output:
         Sum = self.modes.sum(axis = 1)
         for i in self.modes.columns:
             self.modes[i] = 100 * (self.modes[i] / Sum)
-
-
-
-
-
