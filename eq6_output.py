@@ -215,7 +215,7 @@ class eq6output:
 
         size = np.arange(begin, end, 3)
 
-        if(len(size) == 1):
+        if (len(size) == 1):
             print("Solid solution disabled.")
             return
 
@@ -226,7 +226,6 @@ class eq6output:
             if t[0] != 'log zi':
                 to_remove.append(a)
         size = np.delete(size, to_remove)
-
 
         for a, x in enumerate(size):
 
@@ -294,7 +293,6 @@ class eq6output:
 
             # Add new line to existing table
             temp = pd.DataFrame(data=data, columns=top)
-            print(temp.columns)
             tab = pd.concat([tab, temp], ignore_index=True, sort=False)
 
         # Reformat table to delete duplicates and empty rows
@@ -495,18 +493,18 @@ class eq6output:
     def read_log_conc(self, output_filepath):
 
         basis_species_names = ['H2O', 'H+', 'AG+', 'AL+3', 'AU+', 'BA+2', 'CA+2', 'CO2(AQ)', 'H4SIO4(AQ)',
-                       'CL-', 'SO4-2', 'CD+2', 'N2(AQ)', 'CR+2', 'CS+', 'CU+', 'EU+2', 'F-',
-                       'FE+2', 'H3PO4(AQ)', 'HG+2', 'K+', 'MG+2', 'MN+2', 'NA+', 'PB+2', 'SR+2',
-                       'U+4', 'ZN+2', 'O2(G)']
+                               'CL-', 'SO4-2', 'CD+2', 'N2(AQ)', 'CR+2', 'CS+', 'CU+', 'EU+2', 'F-',
+                               'FE+2', 'H3PO4(AQ)', 'HG+2', 'K+', 'MG+2', 'MN+2', 'NA+', 'PB+2', 'SR+2',
+                               'U+4', 'ZN+2', 'O2(G)']
 
-        other_species_names = ['CH3COO-','CH3COOH(AQ)','AG+','AL+3','AL(OH)4-','AL(OH)SI(OH)-','AU+','BA+2','CA(HCO3)+','CA(HCOO)+','CA(H3SIO4)+',
-            'CA(OH)+','CA+2','CACL+','CACO3(AQ)','CASO4(AQ)','CD+2','CL-','CN-','CO(AQ)','CO2(AQ)','CO3-2','CR+2','CS+','CU+','CU+2','DIGLYCINE(AQ)',
-            'DKP(AQ)','ETHANE(AQ)','ETHANOL(AQ)','ETHYLENE(AQ)','EU+2','F-','FE(HCOO)+','FE(OH)+','FE+2','FE+3','FECL+','FECL+2','FECL2(AQ)',
-            'FECL3(AQ)','FECL4-','FE(OH)2(AQ)','HCOO-','HCOOH(AQ)','GLUTAMIC(AQ)','GLYCINE(AQ)','H+','H2(AQ)','H2CO3(AQ)','H2PO4-','H2S(AQ)',
-            'H3PO4(AQ)','AL(OH)3(AQ)','HCL(AQ)','HCO3-','FE(OH)3-','HG+2','HG2+2','HPO4-2','HS-','H3SIO4-','HSO4-','K+','KCL(AQ)','KOH(AQ)','KSO4-',
-            'METHANE(AQ)','METHANOL(AQ)','MG(HCO3)+','MG(H3SIO4)+','MG+2','MGCL+','MGCO3(AQ)','MG(OH)+','MGSIC+','MGSO4(AQ)','MN+2','N2(AQ)','NA+',
-            'NACL(AQ)','NACO3-','NAHCO3(AQ)','NAOH(AQ)','NH3(AQ)','NH4+','NO3-','O2(AQ)','OH-','PB+2','PROPANE(AQ)','CH3CH2COO-','PROPANOL(AQ)','S3-',
-            'H6SI2O7(AQ)','H8SI3O10(AQ)','H4SIO4(AQ)','SO4-2','SR+2','SRCL+','U+4','UO2+2','UREA(AQ)','ZN+2','CH4(AQ)']
+        other_species_names = ['CH3COO-', 'CH3COOH(AQ)', 'AG+', 'AL+3', 'AL(OH)4-', 'AL(OH)SI(OH)-', 'AU+', 'BA+2', 'CA(HCO3)+', 'CA(HCOO)+', 'CA(H3SIO4)+',
+                               'CA(OH)+', 'CA+2', 'CACL+', 'CACO3(AQ)', 'CASO4(AQ)', 'CD+2', 'CL-', 'CN-', 'CO(AQ)', 'CO2(AQ)', 'CO3-2', 'CR+2', 'CS+', 'CU+', 'CU+2', 'DIGLYCINE(AQ)',
+                               'DKP(AQ)', 'ETHANE(AQ)', 'ETHANOL(AQ)', 'ETHYLENE(AQ)', 'EU+2', 'F-', 'FE(HCOO)+', 'FE(OH)+', 'FE+2', 'FE+3', 'FECL+', 'FECL+2', 'FECL2(AQ)',
+                               'FECL3(AQ)', 'FECL4-', 'FE(OH)2(AQ)', 'HCOO-', 'HCOOH(AQ)', 'GLUTAMIC(AQ)', 'GLYCINE(AQ)', 'H+', 'H2(AQ)', 'H2CO3(AQ)', 'H2PO4-', 'H2S(AQ)',
+                               'H3PO4(AQ)', 'AL(OH)3(AQ)', 'HCL(AQ)', 'HCO3-', 'FE(OH)3-', 'HG+2', 'HG2+2', 'HPO4-2', 'HS-', 'H3SIO4-', 'HSO4-', 'K+', 'KCL(AQ)', 'KOH(AQ)', 'KSO4-',
+                               'METHANE(AQ)', 'METHANOL(AQ)', 'MG(HCO3)+', 'MG(H3SIO4)+', 'MG+2', 'MGCL+', 'MGCO3(AQ)', 'MG(OH)+', 'MGSIC+', 'MGSO4(AQ)', 'MN+2', 'N2(AQ)', 'NA+',
+                               'NACL(AQ)', 'NACO3-', 'NAHCO3(AQ)', 'NAOH(AQ)', 'NH3(AQ)', 'NH4+', 'NO3-', 'O2(AQ)', 'OH-', 'PB+2', 'PROPANE(AQ)', 'CH3CH2COO-', 'PROPANOL(AQ)', 'S3-',
+                               'H6SI2O7(AQ)', 'H8SI3O10(AQ)', 'H4SIO4(AQ)', 'SO4-2', 'SR+2', 'SRCL+', 'U+4', 'UO2+2', 'UREA(AQ)', 'ZN+2', 'CH4(AQ)']
 
         names = basis_species_names + \
             other_species_names
@@ -594,23 +592,28 @@ class eq6output:
             if '(SS)' in i:
                 for j in range(len(Summary_product)):
                     if i in Summary_product[j]:
-                        for k in range(1,3):
+                        for k in range(1, 3):
                             if len(Summary_product[j+k].strip()[0:20].strip(' ')) >= 1:
-                                mineral.append(Summary_product[j].strip()[0:25].strip(' '))
-                                name.append(Summary_product[j+k].strip()[0:25].strip(' '))
-                                volume.append(float(Summary_product[j+k].strip()[69:80]))
+                                mineral.append(Summary_product[j].strip()[
+                                               0:25].strip(' '))
+                                name.append(
+                                    Summary_product[j+k].strip()[0:25].strip(' '))
+                                volume.append(
+                                    float(Summary_product[j+k].strip()[69:80]))
             else:
                 for j in range(len(Summary_product)):
                     if i in Summary_product[j]:
-                        mineral.append(Summary_product[j].strip()[0:25].strip(' '))
-                        name.append(Summary_product[j].strip()[0:25].strip(' '))
+                        mineral.append(Summary_product[j].strip()[
+                                       0:25].strip(' '))
+                        name.append(Summary_product[j].strip()[
+                                    0:25].strip(' '))
                         volume.append(float(Summary_product[j].strip()[69:80]))
 
         # Add the columns moles, grams, volume cc to the dataframe
-        data_products = pd.DataFrame({'End-member' : name, 'Minerals' : mineral, 'volumes' : volume})
+        data_products = pd.DataFrame(
+            {'End-member': name, 'Minerals': mineral, 'volumes': volume})
 
         return data_products
-
 
     def EQ6_summary_vol(self, Grand_summary, reactants):
 
@@ -621,28 +624,33 @@ class eq6output:
             if '(SS)' in i:
                 for j in range(len(Grand_summary)):
                     if i in Grand_summary[j]:
-                        for k in range(2,5):
+                        for k in range(2, 5):
                             if len(Grand_summary[j+k].strip()[0:20].strip(' ')) >= 1:
-                                mineral.append(Grand_summary[j].strip()[0:20].strip(' '))
-                                name.append(Grand_summary[j+k].strip()[0:20].strip(' '))
-                                volume.append(float(Grand_summary[j+k].strip()[65:80]))
+                                mineral.append(Grand_summary[j].strip()[
+                                               0:20].strip(' '))
+                                name.append(
+                                    Grand_summary[j+k].strip()[0:20].strip(' '))
+                                volume.append(
+                                    float(Grand_summary[j+k].strip()[65:80]))
             else:
                 for j in range(len(Grand_summary)):
                     if i in Grand_summary[j]:
-                        mineral.append(Grand_summary[j].strip()[0:20].strip(' '))
+                        mineral.append(Grand_summary[j].strip()[
+                                       0:20].strip(' '))
                         name.append(Grand_summary[j].strip()[0:20].strip(' '))
                         volume.append(float(Grand_summary[j].strip()[69:80]))
 
         # Add the columns moles, grams, volume cc to the dataframe
-        data_all = pd.DataFrame({'End-member' : name, 'Minerals' : mineral, 'volumes' : volume})
+        data_all = pd.DataFrame(
+            {'End-member': name, 'Minerals': mineral, 'volumes': volume})
 
         return data_all
 
     def read_modes(self, output_filepath):
 
-
         # Get the lines for the start and end of each product summary section, plus store the output as a list (of lines)
-        line_start_prod, line_stop_prod, line_start_grand, line_stop_grand, text_output = self.EQ6_lines_output(output_filepath)
+        line_start_prod, line_stop_prod, line_start_grand, line_stop_grand, text_output = self.EQ6_lines_output(
+            output_filepath)
 
         # Create an empty dataframe with the correct length and columns for the products
         Data = np.zeros((len(line_start_grand), len(self.minerals.columns)))
@@ -651,19 +659,22 @@ class eq6output:
 
         # Iteration for each logzi to get the volume of product phases
         for i in range(len(line_start_grand)):
-            Summary_prod = text_output[line_start_prod[i]+3:line_stop_prod[i]-1]
+            Summary_prod = text_output[line_start_prod[i] +
+                                       3:line_stop_prod[i]-1]
             data_prod = self.EQ6_product_vol(Summary_prod, self.minerals)
             if data_prod.empty == False:
                 Vol = []
                 for j in self.minerals.columns:
-                    mineral = data_prod[data_prod['Minerals'].astype(str).str.contains(j, regex=False)]
+                    mineral = data_prod[data_prod['Minerals'].astype(
+                        str).str.contains(j, regex=False)]
                     Vol.append(np.sum(mineral['volumes'].values))
-                df.iloc[i] = Vol            
+                df.iloc[i] = Vol
             else:
                 df.iloc[i] = np.zeros((len(self.minerals.columns)))
 
         # Create an empty DataFrame for reactants phases
-        Data_all = np.zeros((len(line_start_grand), len(self.destroyed_reactants.columns)))
+        Data_all = np.zeros(
+            (len(line_start_grand), len(self.destroyed_reactants.columns)))
         df_all = pd.DataFrame(Data_all)
         df_all.columns = self.destroyed_reactants.columns
         df_reac = pd.DataFrame(Data_all)
@@ -671,25 +682,28 @@ class eq6output:
 
         # Iteration for each logzi to get the volume of grand summary of phases
         for i in range(len(line_start_grand)):
-            Summary_all = text_output[line_start_grand[i]+3:line_stop_grand[i]-1]
-            data_all = self.EQ6_summary_vol(Summary_all, self.destroyed_reactants)
+            Summary_all = text_output[line_start_grand[i] +
+                                      3:line_stop_grand[i]-1]
+            data_all = self.EQ6_summary_vol(
+                Summary_all, self.destroyed_reactants)
             Vol = []
             for j in self.destroyed_reactants.columns:
-                mineral = data_all[data_all['Minerals'].astype(str).str.contains(j, regex=False)]
+                mineral = data_all[data_all['Minerals'].astype(
+                    str).str.contains(j, regex=False)]
                 Vol.append(np.sum(mineral['volumes'].values))
-            df_all.iloc[i] = Vol            
+            df_all.iloc[i] = Vol
 
         # Subtract the volume of product for reactant phases
         for i in self.destroyed_reactants.columns:
             for j in self.minerals.columns:
                 if i == j:
                     for n in range(len(df_all[i])):
-                        df_reac[i].iloc[n] = float(df_all[i].iloc[n]) - df[i].iloc[n]
+                        df_reac[i].iloc[n] = float(
+                            df_all[i].iloc[n]) - df[i].iloc[n]
                 else:
                     for n in range(len(df_all[i])):
                         df_reac[i].iloc[n] = df_all[i].iloc[n]
-        
-        
+
         # Sum the volumes produced at every logzi
         for i in range(len(df)):
             if i > 0:
@@ -701,16 +715,16 @@ class eq6output:
 
         #  Rename the columns of the two DataFrame
         for n in range(len(df.columns)):
-            df.rename(columns={df.columns[n] : df.columns[n] + ' prod.'}, inplace = True)
+            df.rename(
+                columns={df.columns[n]: df.columns[n] + ' prod.'}, inplace=True)
         for m in range(len(df_reac.columns)):
-            df_reac.rename(columns={df_reac.columns[m] : df_reac.columns[m] + ' reac.'}, inplace = True)
-
+            df_reac.rename(
+                columns={df_reac.columns[m]: df_reac.columns[m] + ' reac.'}, inplace=True)
 
         # Concatenate the two DataFrame
         self.modes = pd.concat([df, df_reac], axis=1)
 
-
         # Compute the vol%
-        Sum = self.modes.sum(axis = 1)
+        Sum = self.modes.sum(axis=1)
         for i in self.modes.columns:
             self.modes[i] = 100 * (self.modes[i] / Sum)
