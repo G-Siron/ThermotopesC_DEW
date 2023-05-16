@@ -227,7 +227,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             for i in tqdm(range(len(self.A))):
 
                 # Update the progress bar
-                # app.processEvents()
                 Advance = 100 * i / len(self.runs)
                 self.progressBar_read.setValue(int(Advance))
 
@@ -730,14 +729,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.elements_to_show_mode2 = self.elements_to_show_mode2.drop(to_drop)
         self.pH_to_show_mode2 = self.pH_to_show_mode2.drop(to_drop)
         self.fO2_to_show_mode2 = self.fO2_to_show_mode2.drop(to_drop)
-
-        # # Drop the first log zi
-        # self.minerals_to_show_mode2 = self.minerals_to_show_mode2[self.minerals_to_show_mode2['log zi'] != -999]
-        # self.solid_solutions_to_show_mode2 = self.solid_solutions_to_show_mode2[self.solid_solutions_to_show_mode2['log zi'] != -999]
-        # self.species_concs_to_show_mode2 = self.species_concs_to_show_mode2[self.species_concs_to_show_mode2['index'] != -999]
-        # self.elements_to_show_mode2 = self.elements_to_show_mode2[self.elements_to_show_mode2['Log zi'] != -999]
-        # self.pH_to_show_mode2 = self.pH_to_show_mode2[self.pH_to_show_mode2['log zi'] != -999]
-        # self.fO2_to_show_mode2 = self.fO2_to_show_mode2[self.fO2_to_show_mode2['log zi'] != -999]
 
         # Display the window to select the species, minerals, elements, etc to plot.
         self.EQ6_species_Mode2 = EQ6_species_Mode2_Window(self.minerals_to_show_mode2, self.solid_solutions_to_show_mode2,
