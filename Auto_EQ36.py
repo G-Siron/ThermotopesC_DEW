@@ -464,7 +464,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.solids_tot = []                    # Created and destroyed solids
             self.pH_tot = []                        # pH
             self.fO2_tot = []                       # fO2
-            for i in range(len(self.runs)):
+            for i in tqdm(range(len(self.runs))):
 
                 # Reads the data using the output_eq6 class and the Mode_computation script
                 self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(i),
