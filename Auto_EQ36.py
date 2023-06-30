@@ -135,6 +135,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.variable = 4
         elif self.comboBox_type_variables_ter.itemText(type_index) == 'fO2':
             self.variable = 5
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'Dissolved elements':
+            self.PopulateDissolvedElements()
+            self.variable = 6
 
     def PopulateAqueous(self):
         """ Populate the combobox with the aqueous species names for teh ternary """
@@ -152,6 +155,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         for i in range(len(self.solid_solutions_to_show.columns)):
             self.comboBox_var_ter.addItem(
                 self.solid_solutions_to_show.columns[i])
+            
+    def PopulateDissolvedElements(self):
+        """ Populate the combobox with the element names for the ternary """
+        for i in range(len(self.elements_to_show.columns)):
+            self.comboBox_var_ter.addItem(
+                self.elements_to_show.columns[i])
 
     def GetVar(self, name_arg):
         # Get the logzi to plot
@@ -686,7 +695,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.pH_to_show_mode2 = []
         self.fO2_to_show_mode2 = []
         for i in self.runs:
-            test = self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[0]
+            # test = self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[0]
             self.minerals_to_show_mode2.append(
                 self.minerals_to_show[self.minerals_to_show['F-R ratio'] == i].iloc[[0, self.logzi_to_plot]])
             self.solid_solutions_to_show_mode2.append(
@@ -1025,6 +1034,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         if self.tabWidget.currentIndex() == 2:
 
             # Take the data for the variable to plot as a list of values
+            self.SS_show = self.solid_solutions_to_show.copy()
+            self.SS_show = self.SS_show.fillna(0)
             if self.variable == 1:
                 self.to_plot = self.species_concs_to_show[[
                     self.var_to_plot, 'Run #']]
@@ -1032,12 +1043,15 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.to_plot = self.minerals_to_show[[
                     self.var_to_plot, 'Run #']]
             elif self.variable == 3:
-                self.to_plot = self.solid_solutions_to_show[[
+                self.to_plot = self.SS_show[[
                     self.var_to_plot, 'Run #']]
             elif self.variable == 4:
                 self.to_plot = self.pH_to_show[['pH', 'Run #']]
             elif self.variable == 5:
                 self.to_plot = self.fO2_to_show[['fO2', 'Run #']]
+            elif self.variable == 6:
+                self.to_plot = self.elements_to_show[[
+                    self.var_to_plot, 'Run #']]
 
             # Create the values to plot
             # Reads the .csv file to link run numbers and actual ternary proportions
@@ -1063,6 +1077,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 elif self.variable == 5:
                     self.val_to_plot.append(
                         self.run['fO2'].iloc[self.logzi_to_plot])
+                elif self.variable == 6:
+                    self.val_to_plot.append(
+                        10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
 
             # Boundary and Gridlines
             scale = 100
@@ -1099,11 +1116,14 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 plt.text(0, 85, 'pH', fontsize=fontsize)
             elif self.variable == 5:
                 plt.text(0, 85, r"log $f_{O_2}$", fontsize=fontsize)
+            elif self.variable == 6:
+                plt.text(-25, 90, 'Dissolved ' + self.var_to_plot, fontsize=fontsize)
+                plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
 
-        # Single fluid-rock ratio plotting section
+        # Isotopes plotting section
         if self.tabWidget.currentIndex() == 3:
 
             # Take the data for the variable to plot as a list of values
@@ -1169,6 +1189,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.to_plot = self.pH_to_show[['pH', 'Run #']]
         elif self.variable == 5:
             self.to_plot = self.fO2_to_show[['fO2', 'Run #']]
+        elif self.variable == 6:
+            self.to_plot = self.elements_to_show[[
+                self.var_to_plot, 'Run #']]
         self.max_to_plot = np.max(self.to_plot[self.var_to_plot])
 
         for j in range(-10, 0):
@@ -1193,6 +1216,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     self.val_to_plot.append(self.run['pH'].iloc[j])
                 elif self.variable == 5:
                     self.val_to_plot.append(10 ** (self.run['fO2'].iloc[j]))
+                elif self.variable == 1:
+                    self.val_to_plot.append(
+                        10 ** (self.run[self.var_to_plot].iloc[j]))
 
             # Boundary and Gridlines
             scale = 100
@@ -1226,14 +1252,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             # Show the window with the plot
             figure.savefig(self.path_folder_EQ6_outputs +
-                           '/Ternary' + str(j) + '.png')
+                           '/Ternary_' + self.var_to_plot + '_' + str(j) + '.png')
 
         plt.close()
         fig = plt.figure()
         img = []
         for j in range(-10, 0):
-            img.append(self.path_folder_EQ6_outputs + '/Ternary' +
-                       str(j) + '.png')  # some array of images
+            img.append(self.path_folder_EQ6_outputs + 'Ternary_' + self.var_to_plot + '_' + str(j) + '.png')  # some array of images
         for i in range(len(img)):
             ims = plt.imread(img[i])
         frames = []  # for storing the generated images
@@ -1244,7 +1269,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         ani = animation.ArtistAnimation(fig, frames, interval=1000, blit=True,
                                         repeat_delay=1000)
 
-        # ani.save(self.path_folder_EQ6_outputs + 'Ternary.mp4')
+        ani.save(self.path_folder_EQ6_outputs + 'Ternary.mp4')
         # plt.close()
         plt.show()
 

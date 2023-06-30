@@ -704,12 +704,6 @@ class eq6output:
                     for n in range(len(df_all[i])):
                         df_reac[i].iloc[n] = df_all[i].iloc[n]
 
-        # Sum the volumes produced at every logzi
-        for i in range(len(df)):
-            if i > 0:
-                for j in df.columns:
-                    df[j].iloc[i] = df[j].iloc[i] + df[j].iloc[i-1]
-
         df.index = self.table_pH.index
         df_reac.index = self.table_pH.index
 
