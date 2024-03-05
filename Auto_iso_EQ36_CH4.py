@@ -1,6 +1,6 @@
 import numpy as np
-import os
 import pandas as pd
+from tqdm import tqdm
 
 
 def fractionation(T_K, Ap, A, B, C):
@@ -21,7 +21,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
         nb_min = 2
 
     # Reads the fractionation factors database
-    Factors = pd.read_csv('Fractionations_factors_CH4.csv')
+    Factors = pd.read_csv('/Users/guillaumesiron/Python_scripts/ThermotopesC_DEW/Fractionations_factors_CH4.csv')
 
     # Reads the aqueous species database
     MolalitiesAqueous = pd.read_csv(
@@ -42,7 +42,6 @@ def computeisotopic(path_EQ6, d13C, temperature):
     # col_keep.append('CH4(AQ)')
     col_keep.append('Run #')
     MolalitiesAqueous = MolalitiesAqueous[col_keep]
-    print(MolalitiesAqueous)
 
     # Remove all non C species
     col_keep = []
@@ -69,7 +68,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
 
     IsotopicData = []
     # for i in range(np.max(MolalitiesAqueous['Run #'])+1):
-    for i in range(861):
+    for i in tqdm(range(861)):
         Run_i = MolalitiesAqueous[MolalitiesAqueous['Run #'] == i]
 
         for j in range(len(Run_i)):
@@ -111,5 +110,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
 
 
 if __name__ == '__main__':
+    pathfolder = '/Users/guillaumesiron/Documents/Research/Postdoc_UniBo/Computations_EQ36/Computations_data'
+    path_folder_EQ6_outputs = pathfolder + '/56_10kbar_500C_H2CO3/DMM/FR1'
     computeisotopic(
-        '/Users/guillaumesiron/Documents/Research/Programs/DEW_EQs/EQs_at_300-650C_20kb/EQ6run/EQ6_outputs_DMM_321', [0], 573)
+        path_folder_EQ6_outputs, [0], 673)
