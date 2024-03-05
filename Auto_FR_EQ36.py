@@ -1,7 +1,6 @@
 import numpy as np
 import os
 import pandas as pd
-from PyQt5.QtWidgets import QMessageBox
 
 
 def run_EQ3(path_folder_EQ3):

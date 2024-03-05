@@ -76,7 +76,7 @@ class EQ6_species_Mode2_Window(QWidget, EQ6_species_list_Mode2.Ui_Form):
 
 
 class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
-    """Class to show the list of species from teh EQ6 run"""
+    """Class to show the list of species from the EQ6 run"""
 
     def __init__(self):
         super(self.__class__, self).__init__()
@@ -90,6 +90,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.logzi_to_plot = -1  # Default value for the logzi to plot for Mode 2
         self.lineEdit_selection_run.editingFinished.connect(
             self.Run_selection)  # Select which run do you want to display
+            
         # Display the matplotlib window with the plot
         self.pushButton_plot.clicked.connect(self.Plot_EQ6)
         self.comboBox_nb_variables.activated.connect(self.nb_variables)
@@ -104,9 +105,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.lineEdit_xlim.editingFinished.connect(self.get_xlim)
         self.pushButton_species_selection.clicked.connect(
             self.species_selection_mode_2, self.logzi_to_plot)  # Display the matplotlib window with the plot
+
         # Check if boxes have already been displayed to remove them before displaying a new fluid-rock ratio
         self.Layout_exist = 0
         self.plot_mode = 1  # Default plot mode for comparison of different fluid-rock ratios
+
         # Default number of variable to plot for mode 1 of comparison of different fluid-rock ratios
         self.nb_variables_to_plot = 1
         self.xlim_value = 0  # Default value for the x axis for Mode 2
@@ -784,7 +787,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 ax[0].plot(self.Mode_minerals.index[1:],
                            self.Mode_minerals[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
             ax[0].legend()
-            ax[0].set_ylabel('Minerals (xol%)')
+            ax[0].set_ylabel('Minerals (vol%)')
             ax[0].set_title('Moles of mineral')
             ax[0].set_xlabel('Reaction progress (log zi)')
             # ax[0].set_ylim([-8,1])
