@@ -21,7 +21,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
         nb_min = 2
 
     # Reads the fractionation factors database
-    Factors = pd.read_csv('/Users/guillaumesiron/Python_scripts/ThermotopesC_DEW/Fractionations_factors_CH4.csv')
+    Factors = pd.read_csv('Fractionations_factors_CH4.csv')
 
     # Reads the aqueous species database
     MolalitiesAqueous = pd.read_csv(
@@ -110,7 +110,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
 
 
 if __name__ == '__main__':
-    pathfolder = '/Users/guillaumesiron/Documents/Research/Postdoc_UniBo/Computations_EQ36/Computations_data'
-    path_folder_EQ6_outputs = pathfolder + '/56_10kbar_500C_H2CO3/DMM/FR1'
+    # pathfolder = '/Users/guillaumesiron/Documents/Research/Postdoc_UniBo/Computations_EQ36/Computations_data'
+    # path_folder_EQ6_outputs = pathfolder + '/56_10kbar_500C_H2CO3/DMM/FR1'
     computeisotopic(
-        path_folder_EQ6_outputs, [0], 673)
+        '/Users/guillaumesiron/Documents/Research/Programs/DEW_EQs/EQs_at_300-650C_5kb/EQ6run/EQ6_outputs_granite-water_Cl001_FR1', [0], 573)
