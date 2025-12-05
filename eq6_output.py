@@ -20,6 +20,7 @@ class eq6output:
         self.species_concs = None
         self.solid_solutions = None
         self.modes = None
+        self.MineralPresent = None
 
         self._created_destroyed_begin = None
 
@@ -129,7 +130,10 @@ class eq6output:
 
         if end < (begin+9):
             print("No mineral product found.")
+            self.MineralPresent = 0
             return
+        else:
+            self.MineralPresent = 1
 
         while x < end:
 
@@ -309,7 +313,7 @@ class eq6output:
                 tab.drop(i, inplace=True)
 
         # Set row labels as log zi values
-        tab.set_index('log zi', inplace=True)
+        # tab.set_index('log zi', inplace=True)
 
         self.solid_solutions = tab
         linecache.clearcache()
@@ -380,7 +384,7 @@ class eq6output:
             # Remove unnecessary columns
             temp.drop(['Time, d', 'Log days'], axis=1, inplace=True)
             # Set row labels as log zi values
-            temp.set_index('Log zi', inplace=True)
+            # temp.set_index('Log zi', inplace=True)
             tab = pd.concat([tab, temp], sort=False, axis=1)
 
             x += count+3
@@ -502,7 +506,7 @@ class eq6output:
                                'DKP(AQ)', 'ETHANE(AQ)', 'ETHANOL(AQ)', 'ETHYLENE(AQ)', 'EU+2', 'F-', 'FE(HCOO)+', 'FE(OH)+', 'FE+2', 'FE+3', 'FECL+', 'FECL+2', 'FECL2(AQ)',
                                'FECL3(AQ)', 'FECL4-', 'FE(OH)2(AQ)', 'HCOO-', 'HCOOH(AQ)', 'GLUTAMIC(AQ)', 'GLYCINE(AQ)', 'H+', 'H2(AQ)', 'H2CO3(AQ)', 'H2PO4-', 'H2S(AQ)',
                                'H3PO4(AQ)', 'AL(OH)3(AQ)', 'HCL(AQ)', 'HCO3-', 'FE(OH)3-', 'HG+2', 'HG2+2', 'HPO4-2', 'HS-', 'H3SIO4-', 'HSO4-', 'K+', 'KCL(AQ)', 'KOH(AQ)', 'KSO4-',
-                               'METHANE(AQ)', 'METHANOL(AQ)', 'MG(HCO3)+', 'MG(H3SIO4)+', 'MG+2', 'MGCL+', 'MGCO3(AQ)', 'MG(OH)+', 'MGSIC+', 'MGSO4(AQ)', 'MN+2', 'N2(AQ)', 'NA+',
+                               'METHANE(AQ)', 'METHANOL(AQ)', 'MG(HCO3)+', 'MG(H3SIO4)+', 'MG+2', 'MGCL+', 'MGCO3(AQ)', 'MG(OH)+', 'MG(OH)2(AQ)', 'MGSIC+', 'MGSO4(AQ)', 'MN+2', 'N2(AQ)', 'NA+',
                                'NACL(AQ)', 'NACO3-', 'NAHCO3(AQ)', 'NAOH(AQ)', 'NH3(AQ)', 'NH4+', 'NO3-', 'O2(AQ)', 'OH-', 'PB+2', 'PROPANE(AQ)', 'CH3CH2COO-', 'PROPANOL(AQ)', 'S3-',
                                'H6SI2O7(AQ)', 'H8SI3O10(AQ)', 'H4SIO4(AQ)', 'SO4-2', 'SR+2', 'SRCL+', 'U+4', 'UO2+2', 'UREA(AQ)', 'ZN+2', 'CH4(AQ)']
 
@@ -553,6 +557,7 @@ class eq6output:
 
         # Remove duplicates from table
         tab.drop_duplicates(inplace=True)
+        tab = tab.rename_axis('log zi').reset_index()
 
         self.species_concs = tab
         linecache.clearcache()
@@ -566,6 +571,8 @@ class eq6output:
         line_stop_product = []
         line_start_summary = []
         line_stop_summary = []
+        mass_H2O = []
+        lookup_solvent = 'mass of solvent'
         lookup = 'activity ratios of cations'
         lookup_summary = 'grand summary'
         lookup_end = 'mass, grams'
@@ -579,8 +586,10 @@ class eq6output:
                 line_start_summary.append(num)
             elif lookup_end in line:
                 line_stop_summary.append(num)
+            elif lookup_solvent in line:
+                mass_H2O.append(float(line.strip()[21:29].strip()))
 
-        return line_start_product, line_stop_product, line_start_summary, line_stop_summary, text_output
+        return line_start_product, line_stop_product, line_start_summary, line_stop_summary, text_output, mass_H2O
 
     def EQ6_product_vol(self, Summary_product, product_moles):
         mineral = []
@@ -649,28 +658,31 @@ class eq6output:
     def read_modes(self, output_filepath):
 
         # Get the lines for the start and end of each product summary section, plus store the output as a list (of lines)
-        line_start_prod, line_stop_prod, line_start_grand, line_stop_grand, text_output = self.EQ6_lines_output(
+        line_start_prod, line_stop_prod, line_start_grand, line_stop_grand, text_output, mass_solvent = self.EQ6_lines_output(
             output_filepath)
 
-        # Create an empty dataframe with the correct length and columns for the products
-        Data = np.zeros((len(line_start_grand), len(self.minerals.columns)))
-        df = pd.DataFrame(Data)
-        df.columns = self.minerals.columns
+        if self.MineralPresent == 0:
+            pass
+        else:
+            # Create an empty dataframe with the correct length and columns for the products
+            Data = np.zeros((len(line_start_grand), len(self.minerals.columns)))
+            df = pd.DataFrame(Data)
+            df.columns = self.minerals.columns
 
-        # Iteration for each logzi to get the volume of product phases
-        for i in range(len(line_start_grand)):
-            Summary_prod = text_output[line_start_prod[i] +
-                                       3:line_stop_prod[i]-1]
-            data_prod = self.EQ6_product_vol(Summary_prod, self.minerals)
-            if data_prod.empty == False:
-                Vol = []
-                for j in self.minerals.columns:
-                    mineral = data_prod[data_prod['Minerals'].astype(
-                        str).str.contains(j, regex=False)]
-                    Vol.append(np.sum(mineral['volumes'].values))
-                df.iloc[i] = Vol
-            else:
-                df.iloc[i] = np.zeros((len(self.minerals.columns)))
+            # Iteration for each logzi to get the volume of product phases
+            for i in range(len(line_start_grand)):
+                Summary_prod = text_output[line_start_prod[i] +
+                                        3:line_stop_prod[i]-1]
+                data_prod = self.EQ6_product_vol(Summary_prod, self.minerals)
+                if data_prod.empty == False:
+                    Vol = []
+                    for j in self.minerals.columns:
+                        mineral = data_prod[data_prod['Minerals'].astype(
+                            str).str.contains(j, regex=False)]
+                        Vol.append(np.sum(mineral['volumes'].values))
+                    df.iloc[i] = Vol
+                else:
+                    df.iloc[i] = np.zeros((len(self.minerals.columns)))
 
         # Create an empty DataFrame for reactants phases
         Data_all = np.zeros(
@@ -693,30 +705,41 @@ class eq6output:
                 Vol.append(np.sum(mineral['volumes'].values))
             df_all.iloc[i] = Vol
 
-        # Subtract the volume of product for reactant phases
-        for i in self.destroyed_reactants.columns:
-            for j in self.minerals.columns:
-                if i == j:
-                    for n in range(len(df_all[i])):
-                        df_reac[i].iloc[n] = float(
-                            df_all[i].iloc[n]) - df[i].iloc[n]
-                else:
-                    for n in range(len(df_all[i])):
-                        df_reac[i].iloc[n] = df_all[i].iloc[n]
+        if self.MineralPresent == 0:
+            pass
+        else:
+            # Subtract the volume of product for reactant phases
+            for i in self.destroyed_reactants.columns:
+                for j in self.minerals.columns:
+                    if i == j:
+                        for n in range(len(df_all[i])):
+                            df_reac[i].iloc[n] = float(
+                                df_all[i].iloc[n]) - df[i].iloc[n]
+                    else:
+                        for n in range(len(df_all[i])):
+                            df_reac[i].iloc[n] = df_all[i].iloc[n]
 
-        df.index = self.table_pH.index
+            df.index = self.table_pH.index
         df_reac.index = self.table_pH.index
 
         #  Rename the columns of the two DataFrame
-        for n in range(len(df.columns)):
-            df.rename(
-                columns={df.columns[n]: df.columns[n] + ' prod.'}, inplace=True)
-        for m in range(len(df_reac.columns)):
-            df_reac.rename(
-                columns={df_reac.columns[m]: df_reac.columns[m] + ' reac.'}, inplace=True)
+        if self.MineralPresent == 0:
+            for m in range(len(df_reac.columns)):
+                df_reac.rename(
+                    columns={df_reac.columns[m]: df_reac.columns[m] + ' reac.'}, inplace=True)
+        else:
+            for n in range(len(df.columns)):
+                df.rename(
+                    columns={df.columns[n]: df.columns[n] + ' prod.'}, inplace=True)
+            for m in range(len(df_reac.columns)):
+                df_reac.rename(
+                    columns={df_reac.columns[m]: df_reac.columns[m] + ' reac.'}, inplace=True)
 
-        # Concatenate the two DataFrame
-        self.modes = pd.concat([df, df_reac], axis=1)
+        if self.MineralPresent == 0:
+            self.modes = df_reac
+        else:
+            # Concatenate the two DataFrame
+            self.modes = pd.concat([df, df_reac], axis=1)
 
         # Compute the vol%
         Sum = self.modes.sum(axis=1)
