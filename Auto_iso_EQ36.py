@@ -99,4 +99,4 @@ def computeisotopic(path_EQ6, d13C, temperature):
 
 if __name__ == '__main__':
     computeisotopic(
-        '/Users/guillaumesiron/Python_scripts/EQ3-6/EQ6run/EQ6_outputs_high_res_FR1_Cl001', [0], 723)
+        '/Users/guillaumesiron/Documents/Research/Programs/DEW_EQs/EQs_at_300-650C_5kb/EQ6run/EQ6_outputs_granite-water_Cl001_FR1', [0], 573)
