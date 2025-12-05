@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-# import itertools
 import os
 
 
@@ -82,7 +81,9 @@ def EQ6_input_data():
         elif 'morr=' in line:
             moles.append(float(line.split(' ')[12]))
 
-    Input = pd.DataFrame({'Minerals': minerals, 'Moles': moles})
+    Input1 = pd.DataFrame({'Minerals': minerals, 'Moles': moles})
+    # Input = Input[Input['Minerals'].str.contains(['H2']) == False]
+    Input = Input1[~Input1["Minerals"].str.contains('H2')]
 
     for i in range(len(text_input)):
         if 'nrct=' in text_input[i]:
@@ -91,6 +92,8 @@ def EQ6_input_data():
             if '(SS)' in text_input[i]:
                 solid_sol.append(text_input[i].split(' ')[3].strip('\n'))
                 line_SS.append(i)
+            elif 'H2' in text_input[i]:
+                pass
             else:
                 pure.append(text_input[i].split(' ')[3].strip('\n'))
 
@@ -166,7 +169,6 @@ def EQ6_output_data(data):
                 volume.append(float(j.strip()[69:80]))
 
     # Reset the index to match the order of the output moles, grams, volume cc
-    print(name)
     data = data.set_index('End-member').loc[name].reset_index()
 
     # Add the columns moles, grams, volume cc to the dataframe
@@ -359,8 +361,11 @@ def create_inputs_EQ6(ternary_pts):
     j = 0
     for i in range(len(input_EQ6)):
         if 'morr=' in input_EQ6[i]:
-            file_EQ6_out.write(lines_moles[j])
-            j += 1
+            if 'H2' in input_EQ6[i-2]:
+                file_EQ6_out.write(input_EQ6[i])
+            else:
+                file_EQ6_out.write(lines_moles[j])
+                j += 1
         else:
             file_EQ6_out.write(input_EQ6[i])
     file_EQ6_out.close()
@@ -391,8 +396,6 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
 
     # Create the new EQ6 input with the fluid composition from EQ3 pickup
     modify_EQ6_input(path_EQ6, EQ3_comp)
-
-    # mineral_list = ['OLIVINE(SS)','ORTHOPYROXENE(SS)','CLINOPYROXENE(SS)']
 
     # Get the data from the eq6 input file
     Data = EQ6_input_data()
