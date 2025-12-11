@@ -346,18 +346,18 @@ def Run_EQ6(nb_comp):
 
 
 def Run_batches(path_EQ6, resolution, F_R_ratio, minerals):
+    """ Main function that connect all functions and return a .csv file 
+    with the proportions of the three reactants """
 
     # Get the data from the eq6 input file
     os.chdir(path_EQ6)
     Data = EQ6_input_data()
-    print(Data)
 
     # Run EQ6 once to create the output file
     os.system("./EQ6")
 
     # Get the moles, grams, volume cc from the eq6 output file produced
     Data_2 = EQ6_output_data(Data)
-    print(Data_2)
 
     # Compute the volume percentage for each mineral
     Data_3 = FR_calculator(Data_2, FR_ratio=F_R_ratio, mode=1)
