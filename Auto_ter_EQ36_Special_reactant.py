@@ -331,7 +331,7 @@ def create_inputs_EQ6(ternary_pts):
 
 
 def Run_EQ6(nb_comp):
-    """ Iterates through EQ6 inputs with differrent fluid/rock ratios """
+    """ Iterates through EQ6 inputs with different fluid/rock ratios """
     for i in nb_comp:
         os.system("mv input_" + str(i) + " input")
         os.system("./EQ6")
