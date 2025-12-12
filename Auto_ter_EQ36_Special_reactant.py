@@ -399,7 +399,7 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
     """ Main function that connect all functions and return a .csv file 
     with the proportions of the three reactants """
 
-    # Run EQ3 in the correcct folder
+    # Run EQ3 in the correct folder
     run_EQ3(path_EQ3)
 
     # Read the EQ3 pickup file and store its content
