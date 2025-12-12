@@ -4,6 +4,56 @@ import pandas as pd
 import os
 
 
+def run_EQ3(path_folder_EQ3):
+    """ Run EQ3 from the folder EQ3run """
+    os.chdir(path_folder_EQ3)  # Set EQ3 folder as working directory
+    os.system("./EQ3")  # Run EQ3
+
+
+def read_EQ3_output():
+    """ Read EQ3 pickup file to copy the output part (sepciation) """
+    file_EQ3 = open('pickup', 'r')
+    global output_EQ3
+    output_EQ3 = []
+    for num, line in enumerate(file_EQ3, 1):
+        output_EQ3.append(line)
+
+    return output_EQ3
+
+
+def modify_EQ6_input(path_folder_EQ6, EQ3_fluid):
+    """ Modify the end of an already existing input file to change the speciation of the interacting fluid from EQ3 """
+    os.chdir(path_folder_EQ6)   # Set EQ6 folder as working directory
+
+    """ Locate the part to delete """
+    input_EQ6 = []
+    lookup_pickup = '* pickup file written by eq3nr'
+    file_EQ6 = open('input', 'r')
+    for num, line in enumerate(file_EQ6, 1):
+        input_EQ6.append(line)
+        if lookup_pickup in line:
+            num1 = num
+    input_rm = input_EQ6[num1:]
+    file_EQ6.close()
+
+    """ Remove the part to delete """
+    fin = open('input')
+    fout = open('input_temp', "w+")
+    for num, line in enumerate(fin, 0):
+        if num >= num1:
+            for str_line in input_rm:
+                line = line.replace(str_line, "")
+        fout.write(line)
+    fout.close()
+    fin.close()
+
+    """ Write the last part of pickup file from EQ3 at the end of EQ6 input """
+    with open('input_temp', 'a') as new_file:
+        for i in range(len(EQ3_fluid)):
+            new_file.write(EQ3_fluid[i])
+    new_file.close()
+
+
 def EQ6_input_data():
     """ Get:
     - the number of minerals, nb_min
@@ -345,12 +395,20 @@ def Run_EQ6(nb_comp):
     os.system("mv input_temp input")
 
 
-def Run_batches(path_EQ6, resolution, F_R_ratio, minerals):
+def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
     """ Main function that connect all functions and return a .csv file 
     with the proportions of the three reactants """
 
+    # Run EQ3 in the correcct folder
+    run_EQ3(path_EQ3)
+
+    # Read the EQ3 pickup file and store its content
+    EQ3_comp = read_EQ3_output()
+
+    # Create the new EQ6 input with the fluid composition from EQ3 pickup
+    modify_EQ6_input(path_EQ6, EQ3_comp)
+
     # Get the data from the eq6 input file
-    os.chdir(path_EQ6)
     Data = EQ6_input_data()
 
     # Run EQ6 once to create the output file
