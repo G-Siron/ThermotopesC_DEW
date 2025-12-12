@@ -1512,11 +1512,21 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
         # Execute the computation
         if self.SpecialReactantsValue == 0:
-            Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
+            if self.RunEq3Value == 0:
+                Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
                                     self.resolution, self.ter_FR_ratio, self.minerals_ter)
+            elif self.RunEq3Value == 1:
+                Auto_ter_EQ36_noEQ3.Run_batches(self.path_folder_ternary_EQ6,
+                                    self.resolution, self.ter_FR_ratio, self.minerals_ter)
+
         elif self.SpecialReactantsValue == 1:
-            Auto_ter_EQ36_Special_reactant.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
+            if self.RunEq3Value == 0:
+                Auto_ter_EQ36_Special_reactant.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
                                     self.resolution, self.ter_FR_ratio, self.minerals_ter)
+            elif self.RunEq3Value == 1:
+                Auto_ter_EQ36_Special_reactantnoEQ3.Run_batches(self.path_folder_ternary_EQ6,
+                                    self.resolution, self.ter_FR_ratio, self.minerals_ter)
+                                    
 
     def EQ6_species(self):
         """ Launch the window to plot the outputs of EQ6 """
