@@ -4,6 +4,7 @@ import EQ6_species_list_Mode2
 import EQ6_species_list
 import EQ36_Automate_Layout
 import Auto_ter_EQ36
+import Auto_ter_EQ36_Special_reactant
 import Auto_FR_EQ36
 import Auto_iso_EQ36
 import os
@@ -1368,6 +1369,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.path_folder_ternary_EQ3 = None
         self.path_folder_ternary_EQ6 = None
         self.resolution = 1
+        self.SpecialReactantsValue = 0
 
         self.home()
 
@@ -1378,30 +1380,23 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.actionEQ6_Figure.triggered.connect(self.EQ6_species)
 
         # Signals for fluid-rock ratios tab
-        self.pushButton_FR_folder_EQ3.clicked.connect(
-            self.folder_browse_FR_EQ3)
-        self.pushButton_FR_folder_EQ6.clicked.connect(
-            self.folder_browse_FR_EQ6)
+        self.pushButton_FR_folder_EQ3.clicked.connect(self.folder_browse_FR_EQ3)
+        self.pushButton_FR_folder_EQ6.clicked.connect(self.folder_browse_FR_EQ6)
         self.pushButton_FR_run.clicked.connect(self.Run_FR)
-        self.lineEdit_FR_current_ratio.editingFinished.connect(
-            self.def_initial_ratio_FR)
-        self.lineEdit_FR_high_ratio.editingFinished.connect(
-            self.def_high_ratio_FR)
-        self.lineEdit_FR_nb_ratios.editingFinished.connect(
-            self.def_nb_ratios_FR)
+        self.lineEdit_FR_current_ratio.editingFinished.connect(self.def_initial_ratio_FR)
+        self.lineEdit_FR_high_ratio.editingFinished.connect(self.def_high_ratio_FR)
+        self.lineEdit_FR_nb_ratios.editingFinished.connect(self.def_nb_ratios_FR)
 
         # Signals for ternary tab
-        self.pushButton_ternary_folder_EQ3.clicked.connect(
-            self.folder_browse_ter_EQ3)
-        self.pushButton_ternary_folder_EQ6.clicked.connect(
-            self.folder_browse_ter_EQ6)
+        self.pushButton_ternary_folder_EQ3.clicked.connect(self.folder_browse_ter_EQ3)
+        self.pushButton_ternary_folder_EQ6.clicked.connect(self.folder_browse_ter_EQ6)
         self.comboBox_min1_name.activated.connect(self.def_min1_ter)
         self.comboBox_min2_name.activated.connect(self.def_min2_ter)
         self.comboBox_min3_name.activated.connect(self.def_min3_ter)
-        self.lineEdit_ternary_FR.editingFinished.connect(
-            self.def_ternary_ratio_FR)
+        self.lineEdit_ternary_FR.editingFinished.connect(self.def_ternary_ratio_FR)
         self.comboBox_resolution_ter.activated.connect(self.def_resolution_ter)
         self.pushButton_ternary_run.clicked.connect(self.Run_ter)
+        self.checkBox_SpecialReactant.stateChanged.connect(self.setSpecialReactants)
 
     def close_application(self):
         """ Display a message if the user click "Quit Auto_EQ36 to make sure the user wants to quit the application" """
@@ -1497,6 +1492,13 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         elif self.comboBox_resolution_ter.itemText(res_index) == 'Resolution 4 (1%)':
             self.resolution = 4
 
+    def setSpecialReactants(self, state):
+        """Reads the checkBox to know if there are special reactants in the EQ6 input file."""
+        if state == Qt.Checked:
+            self.SpecialReactantsValue = 1
+        else:
+            self.SpecialReactantsValue = 0
+
     def Run_FR(self):
         """ Launch the script that automatize the batch run of EQ3-6 with different fluid/rock ratios """
         Auto_FR_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6,
@@ -1509,8 +1511,12 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.minerals_ter = [self.min1, self.min2, self.min3]
 
         # Execute the computation
-        Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
-                                  self.resolution, self.ter_FR_ratio, self.minerals_ter)
+        if self.SpecialReactantsValue == 0:
+            Auto_ter_EQ36.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
+                                    self.resolution, self.ter_FR_ratio, self.minerals_ter)
+        elif self.SpecialReactantsValue == 1:
+            Auto_ter_EQ36_Special_reactant.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
+                                    self.resolution, self.ter_FR_ratio, self.minerals_ter)
 
     def EQ6_species(self):
         """ Launch the window to plot the outputs of EQ6 """
