@@ -12,7 +12,6 @@ def run_EQ3(path_folder_EQ3):
 def read_EQ3_output():
     """ Read EQ3 pickup file to copy the output part (sepciation) """
     file_EQ3 = open('pickup', 'r')
-    global output_EQ3
     output_EQ3 = []
     for num, line in enumerate(file_EQ3, 1):
         output_EQ3.append(line)
