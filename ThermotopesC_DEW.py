@@ -4,7 +4,9 @@ import EQ6_species_list_Mode2
 import EQ6_species_list
 import EQ36_Automate_Layout
 import Auto_ter_EQ36
+import Auto_ter_EQ36_noEQ3
 import Auto_ter_EQ36_Special_reactant
+import Auto_ter_EQ36_Special_reactant_noEQ3
 import Auto_FR_EQ36
 import Auto_iso_EQ36
 import os
@@ -1369,6 +1371,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.path_folder_ternary_EQ3 = None
         self.path_folder_ternary_EQ6 = None
         self.resolution = 1
+        self.RunEq3Value = 0
         self.SpecialReactantsValue = 0
 
         self.home()
@@ -1397,6 +1400,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.comboBox_resolution_ter.activated.connect(self.def_resolution_ter)
         self.pushButton_ternary_run.clicked.connect(self.Run_ter)
         self.checkBox_SpecialReactant.stateChanged.connect(self.setSpecialReactants)
+        self.checkBox_RunEQ3.stateChanged.connect(self.setRunEQ3)
 
     def close_application(self):
         """ Display a message if the user click "Quit Auto_EQ36 to make sure the user wants to quit the application" """
@@ -1499,6 +1503,13 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         else:
             self.SpecialReactantsValue = 0
 
+    def setRunEQ3(self, state):
+        """Reads the checkBox to know if the user wants to run EQ3 before EQ6."""
+        if state == Qt.Checked:
+            self.RunEq3Value = 1
+        else:
+            self.RunEq3Value = 0
+
     def Run_FR(self):
         """ Launch the script that automatize the batch run of EQ3-6 with different fluid/rock ratios """
         Auto_FR_EQ36.Run_batches(self.path_folder_FR_EQ3, self.path_folder_FR_EQ6,
@@ -1524,9 +1535,9 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
                 Auto_ter_EQ36_Special_reactant.Run_batches(self.path_folder_ternary_EQ3, self.path_folder_ternary_EQ6,
                                     self.resolution, self.ter_FR_ratio, self.minerals_ter)
             elif self.RunEq3Value == 1:
-                Auto_ter_EQ36_Special_reactantnoEQ3.Run_batches(self.path_folder_ternary_EQ6,
+                Auto_ter_EQ36_Special_reactant_noEQ3.Run_batches(self.path_folder_ternary_EQ6,
                                     self.resolution, self.ter_FR_ratio, self.minerals_ter)
-                                    
+
 
     def EQ6_species(self):
         """ Launch the window to plot the outputs of EQ6 """
