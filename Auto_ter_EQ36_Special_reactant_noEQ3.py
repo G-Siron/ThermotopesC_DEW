@@ -348,6 +348,14 @@ def Run_batches(path_EQ6, resolution, F_R_ratio, minerals):
     with the proportions of the three reactants """
 
     # Get the data from the eq6 input file
+    os.chdir(path_EQ6)
+    os.system("cp input input_temp")     
+    # fin = open('input')
+    # fout = open('input_temp', "w+")
+    # for num, line in enumerate(fin, 0):
+    #     fout.write(line)
+    # fout.close()
+    # fin.close()
     Data = EQ6_input_data()
 
     # Run EQ6 once to create the output file
