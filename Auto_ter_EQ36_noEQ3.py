@@ -338,6 +338,7 @@ def Run_EQ6(nb_comp):
 def Run_batches(path_EQ6, resolution, F_R_ratio, minerals):
 
     # Get the data from the eq6 input file
+    os.chdir(path_EQ6)
     Data = EQ6_input_data()
 
     # Run EQ6 once to create the output file
