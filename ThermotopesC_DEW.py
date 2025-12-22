@@ -1379,7 +1379,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
     def home(self):
         """ Connect the GUI to the different functions """
         self.actionQuit.triggered.connect(self.close_application)
-        self.tabAutomate.currentChanged.connect(self.Run_type)
+        # self.tabAutomate.currentChanged.connect(self.Run_type)
         self.actionEQ6_Figure.triggered.connect(self.EQ6_species)
 
         # Signals for fluid-rock ratios tab
@@ -1412,17 +1412,17 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         else:
             pass
 
-    def Run_type(self, selected_tab):
-        """ Define which type of run the user wants to do. This change when the user click on a different tab. """
-        global Analyses_type_value
-        Analyses_type_value = None
-        currentIndex = self.tabAutomate.currentIndex()
-        if currentIndex == 0:
-            Run_type_value = 1
-        elif currentIndex == 1:
-            Run_type_value = 2
-        elif currentIndex == 2:
-            Run_type_value = 3
+    # def Run_type(self, selected_tab):
+    #     """ Define which type of run the user wants to do. This change when the user click on a different tab. """
+    #     global Analyses_type_value
+    #     Analyses_type_value = None
+    #     currentIndex = self.tabAutomate.currentIndex()
+    #     if currentIndex == 0:
+    #         Run_type_value = 1
+    #     elif currentIndex == 1:
+    #         Run_type_value = 2
+    #     elif currentIndex == 2:
+    #         Run_type_value = 3
 
     def folder_browse_FR_EQ3(self):
         # Get the path for the EQ3 folder for fluid-rock ratios mode
