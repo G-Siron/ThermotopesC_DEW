@@ -32,6 +32,9 @@ def computeisotopic(path_EQ6, d13C, temperature):
 
     MolalitesCO2 = MolalitiesAqueous['CO2(AQ)'].values
 
+    SolutionSolid = pd.read_csv(
+        path_EQ6 + '/Solid_solutions.csv')
+
     # Remove all non C species
     col_keep = []
     for m in MolalitiesAqueous.columns:
@@ -72,6 +75,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
         Run_i = MolalitiesAqueous[MolalitiesAqueous['Run #'] == i]
 
         for j in range(len(Run_i)):
+            ## For Antoine: Here is where the update of fluid composition when mineral dissolve or precipitate
             Molalites = []
             for k in Factors['Aqueous species']:
                 Molalites.append(10**(Run_i[k].iloc[j]))
