@@ -8,7 +8,8 @@ import Auto_ter_EQ36_noEQ3
 import Auto_ter_EQ36_Special_reactant
 import Auto_ter_EQ36_Special_reactant_noEQ3
 import Auto_FR_EQ36
-import Auto_iso_EQ36
+import Auto_iso_EQ36_CO2
+import Auto_iso_EQ36_CH4
 import os
 import ternary
 import pandas as pd
@@ -207,7 +208,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.logzi_to_plot = -8
 
     def Read_EQ6_outputs(self):
-        """ Read the tab and output files from the folder """
+        """ Read the tab and output files from the folder for ternary computations """
         self.df = pd.read_csv(
             self.path_folder_EQ6_outputs+'/List_proportions.csv')
         self.runs = self.df['Run #']
@@ -249,7 +250,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
             # Minerals (both reactants and products)
-            self.minerals_tot = []
+            self.minerals_tot = []                  # Mineral modes
+            self.products_tot = []                  # Mineral product moles created
+            self.reactants_tot = []                 # Mineral reactants moles destroyed
             self.solid_solutions_tot = []           # Solid solution proportions
             self.species_concs_tot = []             # Aqueous species log conc
             self.elements_tot = []                  # Dissolved elements
@@ -1363,6 +1366,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         super(self.__class__, self).__init__()
         self.setupUi(self)
 
+        # Define variables
         self.nb_ratios = None
         self.current_ratio = None
         self.high_ratio = None
@@ -1373,13 +1377,13 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.resolution = 1
         self.RunEq3Value = 0
         self.SpecialReactantsValue = 0
+        self.setNumberMineralIso = 1
 
         self.home()
 
     def home(self):
         """ Connect the GUI to the different functions """
         self.actionQuit.triggered.connect(self.close_application)
-        # self.tabAutomate.currentChanged.connect(self.Run_type)
         self.actionEQ6_Figure.triggered.connect(self.EQ6_species)
 
         # Signals for fluid-rock ratios tab
@@ -1402,6 +1406,17 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.checkBox_SpecialReactant.stateChanged.connect(self.setSpecialReactants)
         self.checkBox_RunEQ3.stateChanged.connect(self.setRunEQ3)
 
+        # Signals for isotopic tab
+        self.pushButton_Isotopic_folder_EQ6.clicked.connect(self.folder_browse_Iso_EQ6)
+        self.comboBox_nb_minerals.activated.connect(self.DefineNumberMinerals)
+        self.lineEdit_d13C_fluid.editingFinished.connect(self.DefineIsoFluid)
+        self.lineEdit_name_min1.editingFinished.connect(self.DefineNameMineral1)
+        self.lineEdit_d13C_min1.editingFinished.connect(self.DefineIsoMineral1)
+        self.lineEdit_name_min2.editingFinished.connect(self.DefineNameMineral2)
+        self.lineEdit_d13C_min2.editingFinished.connect(self.DefineIsoMineral2)
+        self.lineEdit_temperature.editingFinished.connect(self.DefineTemperature)
+        self.pushButton_Isotopic_run.clicked.connect(self.Run_Iso)
+
     def close_application(self):
         """ Display a message if the user click "Quit Auto_EQ36 to make sure the user wants to quit the application" """
         choice = QMessageBox.question(self, 'Quit!?',
@@ -1411,18 +1426,6 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             sys.exit()
         else:
             pass
-
-    # def Run_type(self, selected_tab):
-    #     """ Define which type of run the user wants to do. This change when the user click on a different tab. """
-    #     global Analyses_type_value
-    #     Analyses_type_value = None
-    #     currentIndex = self.tabAutomate.currentIndex()
-    #     if currentIndex == 0:
-    #         Run_type_value = 1
-    #     elif currentIndex == 1:
-    #         Run_type_value = 2
-    #     elif currentIndex == 2:
-    #         Run_type_value = 3
 
     def folder_browse_FR_EQ3(self):
         # Get the path for the EQ3 folder for fluid-rock ratios mode
@@ -1456,6 +1459,11 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             self.comboBox_min1_name.addItem(mineral_names[i])
             self.comboBox_min2_name.addItem(mineral_names[i])
             self.comboBox_min3_name.addItem(mineral_names[i])
+    
+    def folder_browse_Iso_EQ6(self):
+        # Get the path for the EQ6 folder for isotopic mode
+        self.path_folder_Isotopic_EQ6 = QFileDialog.getExistingDirectory(
+            self, "Select the folder with EQ6 csv files", "Desktop")  # Path for EQ6 folder for ternary composition batches
 
     def def_initial_ratio_FR(self):
         current_ratio_str = self.lineEdit_FR_current_ratio.text()
@@ -1537,6 +1545,61 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             elif self.RunEq3Value == 1:
                 Auto_ter_EQ36_Special_reactant_noEQ3.Run_batches(self.path_folder_ternary_EQ6,
                                     self.resolution, self.ter_FR_ratio, self.minerals_ter)
+
+    def DefineNumberMinerals(self, min_index):
+        """ Get from the user the number of C reactants minerals in the protolith """
+        if self.comboBox_nb_minerals.itemText(min_index) == '1 mineral':
+            self.lineEdit_name_min2.setEnabled(False)
+            self.lineEdit_name_min2.setEnabled(False)
+            self.setNumberMineralIso = 1
+        elif self.comboBox_nb_minerals.itemText(min_index) == '2 minerals ':
+            self.lineEdit_name_min2.setEnabled(True)
+            self.lineEdit_name_min2.setEnabled(True)
+            self.setNumberMineralIso = 2
+
+    def DefineIsoFluid(self):
+        """ Get from the user the d13C signature of the EQ3 fluid """
+        self.FluidIsoComp = self.lineEdit_d13C_fluid.text()
+
+    def DefineNameMineral1(self):
+        """ Get from the user the name of mineral 1 """
+        self.Min1NameIso = self.lineEdit_name_min1.text()
+
+    def DefineIsoMineral1(self):
+        """ Get from the user the d13C signature of mineral 1 """
+        self.Min1IsoComp = self.lineEdit_d13C_min1.text()
+
+    def DefineNameMineral2(self):
+        """ Get from the user the name of mineral 2 """
+        self.Min2NameIso = self.lineEdit_name_min2.text()
+
+    def DefineIsoMineral2(self):
+        """ Get from the user the d13C signature of mineral 2 """
+        self.Min2IsoComp = self.lineEdit_d13C_min2.text()
+
+    def DefineTemperature(self):
+        """ Get from the user the temperature in Celsius """
+        self.TempIso = self.lineEdit_temperature.text()
+
+    def Run_Iso(self):
+        """ Compute the isotopic composition of fluid and minerals """
+
+        # Load the Aqueous species csv file to se if CH4 or CO2 are present and set the reference species
+        SpeciesAq = pd.read_csv(self.path_folder_Isotopic_EQ6 + '/Aqueous_species_conc.csv')
+        if 'CH4(AQ)' in SpeciesAq.columns:
+            if self.setNumberMineralIso = 0:
+                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
+            elif self.setNumberMineralIso = 1:
+                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp,self.Min1IsoComp], self.TempIso)
+            elif self.setNumberMineralIso = 2:
+                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
+        elif 'CO2(AQ)' in SpeciesAq.columns:
+            if self.setNumberMineralIso = 0:
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
+            elif self.setNumberMineralIso = 1:
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp], self.TempIso)
+            elif self.setNumberMineralIso = 2:
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
 
 
     def EQ6_species(self):
