@@ -183,7 +183,7 @@ class eq6output:
         tab.drop(columns=['time, d', 'log days'], inplace=True)
 
         # Set row labels as log zi values
-        tab.set_index('log zi', inplace=True)
+        # tab.set_index('log zi', inplace=True)
 
         self.minerals = tab
         linecache.clearcache()
@@ -445,7 +445,7 @@ class eq6output:
         tab = pd.DataFrame(columns=top, data=lines)
         tab.drop_duplicates(inplace=True)
         # Set row labels as log zi values
-        tab.set_index('log zi', inplace=True)
+        # tab.set_index('log zi', inplace=True)
 
         # Return table and line number of end of table +1
         # Line number is used by the next function to find the beginning of the next table
