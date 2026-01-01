@@ -9,7 +9,7 @@ PyQt5, Numpy, Pandas, Matplotlib, python-ternary
 
 To run the program:
 ```
-python Auto_EQ36.py
+python ThermotopesC_DEW.py
 ```
 
 <img src="https://github.com/G-Siron/Auto_EQ36/blob/main/Pictures/Figure_FR_comparison_fluid.png" width=40% height=40%><img src="https://github.com/G-Siron/Auto_EQ36/blob/main/Pictures/Figure_FR_comparison_2variables.png" width=40% height=40%>
