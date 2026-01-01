@@ -271,6 +271,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.Mode_minerals = self.output.modes
                 self.Mode_minerals = self.Mode_minerals.drop(
                     ['log days reac.', 'time, d reac.'], axis=1)
+                try:
+                    self.minerals = self.output.minerals
+                except:
+                    pass
+                self.destroyed_reactants = self.output.destroyed_reactants
                 self.solid_solutions = self.output.solid_solutions
                 self.elements = self.output.elements
                 self.species_concs = self.output.species_concs
@@ -282,6 +287,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 # Add a column with the run # for each dataframe
                 self.Mode_minerals['Run #'] = self.runs.iloc[i] * \
                     np.ones(len(self.Mode_minerals))
+                try:
+                    self.minerals['Run #'] = self.runs.iloc[i] * \
+                        np.ones(len(self.minerals))
+                except:
+                    pass
+                self.destroyed_reactants['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.destroyed_reactants))
                 try:
                     self.solid_solutions['Run #'] = self.runs.iloc[i] * \
                         np.ones(len(self.solid_solutions))
@@ -320,6 +332,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
                 # Append the dataframes
                 self.minerals_tot.append(self.Mode_minerals)
+                try:
+                    self.products_tot.append(self.minerals)
+                except:
+                    pass
+                self.reactants_tot.append(self.destroyed_reactants)
                 self.solid_solutions_tot.append(self.solid_solutions)
                 self.species_concs_tot.append(self.species_concs_show)
                 self.elements_tot.append(self.elements)
@@ -328,6 +345,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             # Concatenate the dataframes from each runs into a single dataframe
             self.minerals_to_show = pd.concat(self.minerals_tot)
+            try:
+                self.products_to_show = pd.concat(self.products_tot)
+            except:
+                pass
+            self.reactants_to_show = pd.concat(self.reactants_tot)
             try:
                 self.solid_solutions_to_show = pd.concat(self.solid_solutions_tot)
             except:
@@ -348,6 +370,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             # Save the dataframes into csv files
             self.minerals_to_show.to_csv(
                 self.path_folder_EQ6_outputs + '/Mineral_modes.csv', index=False)
+            try:
+                self.products_to_show.to_csv(
+                    self.path_folder_EQ6_outputs + '/Moles_products.csv', index=False)
+            except:
+                pass
+            self.reactants_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Moles_reactants.csv', index=False)
             try:
                 self.solid_solutions_to_show.to_csv(
                     self.path_folder_EQ6_outputs + '/Solid_solutions.csv', index=False)
