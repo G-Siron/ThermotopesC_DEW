@@ -230,6 +230,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         # Look if the csv files are already present in the folder
         if os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_modes.csv') == True:
+            print('It did not tried to read stuff')
             # Read the csv files that have already been saved
             self.minerals_to_show = pd.read_csv(
                 self.path_folder_EQ6_outputs + '/Mineral_modes.csv')
@@ -249,7 +250,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
-            # Minerals (both reactants and products)
             self.minerals_tot = []                  # Mineral modes
             self.products_tot = []                  # Mineral product moles created
             self.reactants_tot = []                 # Mineral reactants moles destroyed
@@ -331,6 +331,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.species_concs_show = self.species_concs_show[col_keep]
 
                 # Append the dataframes
+                self.Mode_minerals = self.Mode_minerals.reset_index()
                 self.minerals_tot.append(self.Mode_minerals)
                 try:
                     self.products_tot.append(self.minerals)
@@ -361,6 +362,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             # Fill the empty cells of the dataframes
             self.minerals_to_show = self.minerals_to_show.fillna(0)
+            self.minerals_to_show['logzi'] = self.fO2_to_show['logzi']
+            self.Mode_minerals = self.Mode_minerals.drop(['log zi prod.', 'log zi reac.'], axis=1)
             try:
                 self.solid_solutions_to_show = self.solid_solutions_to_show.fillna(0)
             except:
@@ -405,35 +408,69 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             for i in reversed(range(self.gridLayout.count())):
                 self.gridLayout.itemAt(i).widget().setParent(None)
 
-        # Reads the corresponding EQ6 output file
-        self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(self.selected_run),
-                                           output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run))
-        self.Mode_minerals = self.output.modes
-        self.Mode_minerals = self.Mode_minerals.drop(
-            ['log days reac.', 'time, d reac.'], axis=1)
-        self.solid_solutions = self.output.solid_solutions
-        self.elements = self.output.elements
-        self.species_concs = self.output.species_concs
-        self.solids = self.output.created_and_destroyed
-        self.solids = self.solids.drop(['log days', 'time, d'], axis=1)
-        self.logzi = np.array(self.output.table_pH.index)
-        self.pH = np.array(self.output.pH)
-        self.T = np.array(self.output.T)
-        self.fO2 = np.array(self.output.fO2)
+        if os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_modes.csv') == True:
+            print('It did not tried to read stuff')
+            # Read the csv files that have already been saved
+            self.minerals_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Mineral_modes.csv')
+            if os.path.exists(self.path_folder_EQ6_outputs+'/Solid_solutions.csv') == True:
+                self.solid_solutions_to_show = pd.read_csv(
+                    self.path_folder_EQ6_outputs + '/Solid_solutions.csv')
+            # else:
+            #     self.comboBox_type_variables_ter.removeItem(3)
+            self.species_concs_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Aqueous_species_conc.csv')
+            self.elements_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Dissolved_elements.csv')
+            self.pH_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/pH.csv')
+            self.fO2_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/fO2.csv')
 
-        # Select the aqueous species that have concentrations above 10E-5
-        self.species_concs_show = self.species_concs
-        col_keep = []
-        for m in self.species_concs_show.columns:
-            self.species_concs_show.loc[self.species_concs_show[m]
-                                        >= -5, m + 'thh'] = 'True'
-            self.species_concs_show.loc[self.species_concs_show[m]
-                                        < -5, m + 'thh'] = 'False'
-            for i in self.species_concs_show[m + 'thh']:
-                if i == 'True':
-                    col_keep.append(m)
-        col_keep = list(dict.fromkeys(col_keep))
-        self.species_concs_show = self.species_concs_show[col_keep]
+            
+            self.Mode_minerals = self.minerals_to_show[self.minerals_to_show['Run #'] == float(self.selected_run)]
+            self.solid_solutions = self.solid_solutions_to_show[self.solid_solutions_to_show['Run #'] == float(self.selected_run)]
+            self.elements = self.elements_to_show[self.elements_to_show['Run #'] == float(self.selected_run)]
+            self.pH_show = self.pH_to_show[self.pH_to_show['Run #'] == float(self.selected_run)]
+            self.pH = self.pH_show['pH']
+            self.fO2_show = self.fO2_to_show[self.fO2_to_show['Run #'] == float(self.selected_run)]
+            self.fO2 = self.fO2_show['fO2']
+            self.species_concs_show = self.species_concs_to_show[self.species_concs_to_show['Run #'] == float(self.selected_run)]
+            self.logzi = np.array(self.pH_show['logzi'])
+
+        elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
+            # Reads the corresponding EQ6 output file
+            self.output = eq6_output.eq6output(tab_filepath=self.path_folder_EQ6_outputs+'/tab_' + str(self.selected_run),
+                                            output_filepath=self.path_folder_EQ6_outputs+'/output_' + str(self.selected_run))
+            self.Mode_minerals = self.output.modes
+            self.Mode_minerals = self.Mode_minerals.drop(
+                ['log days reac.', 'time, d reac.', 'log zi prod.', 'log zi reac.'], axis=1)
+            self.Mode_minerals = self.Mode_minerals.reset_index()
+            self.Mode_minerals = self.Mode_minerals.rename({'log zi': 'logzi'}, axis='columns')
+            self.solid_solutions = self.output.solid_solutions
+            self.elements = self.output.elements
+            self.species_concs = self.output.species_concs
+            self.solids = self.output.created_and_destroyed
+            self.solids = self.solids.drop(['log days', 'time, d'], axis=1)
+            self.logzi = np.array(self.output.table_pH.index)
+            self.pH = np.array(self.output.pH)
+            self.T = np.array(self.output.T)
+            self.fO2 = np.array(self.output.fO2)
+
+
+            # Select the aqueous species that have concentrations above 10E-5
+            self.species_concs_show = self.species_concs
+            col_keep = []
+            for m in self.species_concs_show.columns:
+                self.species_concs_show.loc[self.species_concs_show[m]
+                                            >= -5, m + 'thh'] = 'True'
+                self.species_concs_show.loc[self.species_concs_show[m]
+                                            < -5, m + 'thh'] = 'False'
+                for i in self.species_concs_show[m + 'thh']:
+                    if i == 'True':
+                        col_keep.append(m)
+            col_keep = list(dict.fromkeys(col_keep))
+            self.species_concs_show = self.species_concs_show[col_keep]
 
         # Populate the window with checkboxes
         self.Layout_exist = 1
@@ -876,7 +913,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             # Plotting section
             fig1, ax = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
             for mi in self.checked_minerals_list:
-                ax[0].plot(self.Mode_minerals.index[1:],
+                ax[0].plot(self.Mode_minerals['logzi'].iloc[1:],
                            self.Mode_minerals[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
             ax[0].legend()
             ax[0].set_ylabel('Minerals (vol%)')
@@ -885,7 +922,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             # ax[0].set_ylim([-8,1])
             try:
                 for mi in self.checked_solid_sol_list:
-                    ax[1].plot(self.solid_solutions.index[1:],
+                    ax[1].plot(self.solid_solutions['log zi'].iloc[1:],
                                self.solid_solutions[mi].iloc[1:], '-o', lw=3, ms=2.5, label=mi)
                 ax[1].legend()
                 ax[1].set_ylabel('Molar proportion')
@@ -897,13 +934,13 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
             fig2, axis = plt.subplots(nrows=2, ncols=1, figsize=(9, 12))
             for sp in self.checked_species_conc_list:
-                axis[0].plot(self.species_concs_show.index[1:],
+                axis[0].plot(self.species_concs_show['log zi'].iloc[1:],
                              self.species_concs_show[sp].iloc[1:], '-o', lw=3, ms=2.5, label=sp)
             axis[0].legend()
             axis[0].set_ylabel('Concentration (log moles)')
             axis[0].set_title('Concentration of aqueous species')
             for el in self.checked_elements_list:
-                axis[1].plot(self.elements.index[1:],
+                axis[1].plot(self.elements['Log zi'].iloc[1:],
                              self.elements[el].iloc[1:], '-o', lw=3, ms=2.5, label=el)
             axis[1].legend()
             axis[1].set_ylabel('Dissolved elements (mol/kg)')
@@ -1616,18 +1653,18 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         # Load the Aqueous species csv file to se if CH4 or CO2 are present and set the reference species
         SpeciesAq = pd.read_csv(self.path_folder_Isotopic_EQ6 + '/Aqueous_species_conc.csv')
         if 'CH4(AQ)' in SpeciesAq.columns:
-            if self.setNumberMineralIso = 0:
+            if self.setNumberMineralIso == 0:
                 Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
-            elif self.setNumberMineralIso = 1:
+            elif self.setNumberMineralIso == 1:
                 Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp,self.Min1IsoComp], self.TempIso)
-            elif self.setNumberMineralIso = 2:
+            elif self.setNumberMineralIso == 2:
                 Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
         elif 'CO2(AQ)' in SpeciesAq.columns:
-            if self.setNumberMineralIso = 0:
+            if self.setNumberMineralIso == 0:
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
-            elif self.setNumberMineralIso = 1:
+            elif self.setNumberMineralIso == 1:
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp], self.TempIso)
-            elif self.setNumberMineralIso = 2:
+            elif self.setNumberMineralIso == 2:
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
 
 
