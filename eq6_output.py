@@ -21,6 +21,7 @@ class eq6output:
         self.solid_solutions = None
         self.modes = None
         self.MineralPresent = None
+        self.MassSolvent = None
 
         self._created_destroyed_begin = None
 
@@ -44,6 +45,7 @@ class eq6output:
         self.read_dest_other(tab_filepath, self._created_destroyed_begin)
         self.read_log_conc(output_filepath)
         self.read_modes(output_filepath)
+        self.read_mass_solvent(output_filepath)
 
         self.pH = self.table_pH['ph']
         self.T = self.table_pH['tempc']
@@ -560,6 +562,26 @@ class eq6output:
         tab = tab.rename_axis('log zi').reset_index()
 
         self.species_concs = tab
+        linecache.clearcache()
+
+    def read_mass_solvent(output_filepath):
+        """ Reads the mass of solvent at each log zi from the output text file """
+
+        lookup = 'log of reaction progress'
+        lookup_solvent = 'mass of solvent'
+        log_zi = []
+        mass_H2O = []
+        file = open(output_filepath, 'r', errors='replace')
+        for num, line in enumerate(file):
+            if lookup in line:
+                log_zi.append(float(line.strip()[30:].strip()))
+            if lookup_solvent in line:
+                mass_H2O.append(float(line.strip()[21:29].strip()))
+
+        file.close()
+        tab = pd.DataFrame({'log zi' : log_zi, 'mass solvent (kg)' : mass_H2O})
+
+        self.MassSolvent = tab
         linecache.clearcache()
 
     def EQ6_lines_output(self, path_output):
