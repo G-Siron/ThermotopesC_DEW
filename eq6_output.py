@@ -564,7 +564,7 @@ class eq6output:
         self.species_concs = tab
         linecache.clearcache()
 
-    def read_mass_solvent(output_filepath):
+    def read_mass_solvent(self, output_filepath):
         """ Reads the mass of solvent at each log zi from the output text file """
 
         lookup = 'log of reaction progress'

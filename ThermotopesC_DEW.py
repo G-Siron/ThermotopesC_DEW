@@ -118,6 +118,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         # Ternary tab signals
         self.setMaxValueParam = 0   # Default value = 0, no user specified value for the maximum value
+        self.setDiffValueParam = 0  # Default value = 0, do not plot the difference by default
         self.pushButton_read.clicked.connect(self.Read_EQ6_outputs)
         self.comboBox_type_variables_ter.activated.connect(self.Vartype)
         self.comboBox_logzi_ter.activated.connect(self.selection_logzi_ter)
@@ -125,6 +126,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         self.pushButton_animation.clicked.connect(self.animation)
         self.checkBox_maxValue_ter.stateChanged.connect(self.enable_MaxValue)
         self.lineEdit_maxValue_ter.editingFinished.connect(self.SetMaxValue)
+        self.checkBox_DiffVal_ter.stateChanged.connect(self.enable_DiffValue)
 
     def Vartype(self, type_index):
         """ Selection function for the type of the
@@ -146,6 +148,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         elif self.comboBox_type_variables_ter.itemText(type_index) == 'Dissolved elements':
             self.PopulateDissolvedElements()
             self.variable = 6
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'Solvent mass':
+            self.variable = 7
 
     def PopulateAqueous(self):
         """ Populate the combobox with the aqueous species names for the ternary """
@@ -182,6 +186,14 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         else:
             self.lineEdit_maxValue_ter.setEnabled(False)
             self.setMaxValueParam = 0
+
+    def enable_DiffValue(self, state):
+        """ Plot the difference between the selected log zi and the first log zi 
+        for the selected variable for the ternary plot """
+        if state == Qt.Checked:
+            self.setDiffValueParam = 1
+        else:
+            self.setDiffValueParam = 0
     
     def SetMaxValue(self):
         """ Get which value use as maximum for the ternary plot """
@@ -247,6 +259,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.path_folder_EQ6_outputs + '/pH.csv')
             self.fO2_to_show = pd.read_csv(
                 self.path_folder_EQ6_outputs + '/fO2.csv')
+            self.Mass_solvent_to_show = pd.read_csv(
+                self.path_folder_EQ6_outputs + '/Mass_Solvent.csv')
 
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
@@ -259,6 +273,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.solids_tot = []                    # Created and destroyed solids
             self.pH_tot = []                        # pH
             self.fO2_tot = []                       # fO2
+            self.Mass_solvent_tot = []              # mass of solvent
             for i in tqdm(range(len(self.A))):
 
                 # Update the progress bar
@@ -283,6 +298,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.pH_out = self.output.pH
                 self.T = self.output.T
                 self.fO2_out = self.output.fO2
+                self.MassSolvent_out = self.output.MassSolvent
 
                 # Add a column with the run # for each dataframe
                 self.Mode_minerals['Run #'] = self.runs.iloc[i] * \
@@ -315,6 +331,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.pH = self.pH.assign(Run_nb=runs_pH)
                 self.fO2 = self.fO2.rename(columns={'Run_nb': 'Run #'})
                 self.pH = self.pH.rename(columns={'Run_nb': 'Run #'})
+                self.MassSolvent_out['Run #'] = self.runs.iloc[i] * \
+                    np.ones(len(self.MassSolvent_out))
 
                 # Select the aqueous species that have concentrations above 10E-5
                 self.species_concs_show = self.species_concs
@@ -343,6 +361,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.elements_tot.append(self.elements)
                 self.pH_tot.append(self.pH)
                 self.fO2_tot.append(self.fO2)
+                self.Mass_solvent_tot.append(self.MassSolvent_out)
 
             # Concatenate the dataframes from each runs into a single dataframe
             self.minerals_to_show = pd.concat(self.minerals_tot)
@@ -359,6 +378,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.elements_to_show = pd.concat(self.elements_tot)
             self.pH_to_show = pd.concat(self.pH_tot)
             self.fO2_to_show = pd.concat(self.fO2_tot)
+            self.Mass_solvent_to_show = pd.concat(self.Mass_solvent_tot)
 
             # Fill the empty cells of the dataframes
             self.minerals_to_show = self.minerals_to_show.fillna(0)
@@ -393,6 +413,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.path_folder_EQ6_outputs + '/pH.csv', index=False)
             self.fO2_to_show.to_csv(
                 self.path_folder_EQ6_outputs + '/fO2.csv', index=False)
+            self.Mass_solvent_to_show.to_csv(
+                self.path_folder_EQ6_outputs + '/Mass_Solvent.csv', index=False)
 
     def folder_browse_EQ6_outputs(self):
         """ Path for the folder where EQ6 outputs files are located """
@@ -1184,6 +1206,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             elif self.variable == 6:
                 self.to_plot = self.elements_to_show[[
                     self.var_to_plot, 'Run #']]
+            elif self.variable == 7:
+                self.to_plot = self.Mass_solvent_to_show[['mass solvent (kg)', 'Run #']]
 
             # Create the values to plot
             # Reads the .csv file to link run numbers and actual ternary proportions
@@ -1195,23 +1219,54 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.run = self.to_plot.loc[self.to_plot['Run #'].values ==
                                             self.runs.iloc[i]]
                 if self.variable == 1:
-                    self.val_to_plot.append(
-                        10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot])-10 ** (self.run[self.var_to_plot].iloc[0]))
                 elif self.variable == 2:
-                    self.val_to_plot.append(
-                        self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot]-self.run[self.var_to_plot].iloc[0])
                 elif self.variable == 3:
-                    self.val_to_plot.append(
-                        self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot]-self.run[self.var_to_plot].iloc[0])
                 elif self.variable == 4:
-                    self.val_to_plot.append(
-                        self.run['pH'].iloc[self.logzi_to_plot])
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run['pH'].iloc[self.logzi_to_plot])
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            self.run['pH'].iloc[self.logzi_to_plot]-self.run['pH'].iloc[0])
                 elif self.variable == 5:
-                    self.val_to_plot.append(
-                        self.run['fO2'].iloc[self.logzi_to_plot])
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run['fO2'].iloc[self.logzi_to_plot])
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            self.run['fO2'].iloc[self.logzi_to_plot]-self.run['fO2'].iloc[0])
                 elif self.variable == 6:
-                    self.val_to_plot.append(
-                        10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            10 ** (self.run[self.var_to_plot].iloc[self.logzi_to_plot])-10 ** (self.run[self.var_to_plot].iloc[0]))
+                elif self.variable == 7:
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run['mass solvent (kg)'].iloc[self.logzi_to_plot])
+                    elif self.setDiffValueParam == 1:
+                        self.val_to_plot.append(
+                            self.run['mass solvent (kg)'].iloc[self.logzi_to_plot]-self.run['mass solvent (kg)'].iloc[0])
 
             # Boundary and Gridlines
             scale = 100
@@ -1271,6 +1326,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             elif self.variable == 6:
                 plt.text(-25, 90, 'Dissolved ' + self.var_to_plot, fontsize=fontsize)
                 plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+            elif self.variable == 7:
+                plt.text(0, 85, 'Mass solvent (kg)', fontsize=fontsize)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
