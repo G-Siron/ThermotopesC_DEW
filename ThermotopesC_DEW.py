@@ -1311,23 +1311,76 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     tax.scatter(self.points, vmin=min(self.val_to_plot), vmax=max(self.val_to_plot),
                                 colormap=plt.cm.viridis, colorbar=True, c=self.val_to_plot, cmap=plt.cm.viridis)
             if self.variable == 1:
-                plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
-                plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(-25, 90, 'Change' + self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change ' + self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_change_plot.csv', index=False)
             elif self.variable == 2:
-                plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
-                plt.text(-25, 85, 'mode (vol%)', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'mode (vol%)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(-25, 90, 'Change' + self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'mode (vol%)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change ' + self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_change_plot.csv', index=False)
             elif self.variable == 3:
-                plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
-                plt.text(-25, 85, 'proportion (%)', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(-25, 90, self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'proportion (%)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(-25, 90, 'Change' + self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'proportion (%)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change ' + self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_change_plot.csv', index=False)
             elif self.variable == 4:
-                plt.text(0, 85, 'pH', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(0, 85, 'pH', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'pH' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/pH_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(0, 85, 'Change pH', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change pH' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/pH_change_plot.csv', index=False)
             elif self.variable == 5:
-                plt.text(0, 85, r"log $f_{O_2}$", fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(0, 85, r"log $f_{O_2}$", fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'log fO2' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/LogfO2_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(0, 85, r"Change log $f_{O_2}$", fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change log fO2' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/LogfO2_change_plot.csv', index=False)
             elif self.variable == 6:
-                plt.text(-25, 90, 'Dissolved ' + self.var_to_plot, fontsize=fontsize)
-                plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(-25, 90, 'Dissolved ' + self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(-25, 90, 'Change dissolved ' + self.var_to_plot, fontsize=fontsize)
+                    plt.text(-25, 85, 'concentration (mol/kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Change ' + self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_change_plot.csv', index=False)
             elif self.variable == 7:
-                plt.text(0, 85, 'Mass solvent (kg)', fontsize=fontsize)
+                if self.setDiffValueParam == 0:
+                    plt.text(-10, 85, 'Mass solvent (kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Mass solvent (kg)' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/Mass_solvent_plot.csv', index=False)
+                elif self.setDiffValueParam == 1:
+                    plt.text(-20, 85, 'Mass solvent change (kg)', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Mass solvent change (kg)' : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/Mass_solvent_change_plot.csv', index=False)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
