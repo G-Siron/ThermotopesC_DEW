@@ -22,7 +22,7 @@ def computeisotopic(path_EQ6, d13C, temperature):
         nb_min = 2
 
     # Reads the fractionation factors database
-    Factors = pd.read_csv('/Users/guillaumesiron/Documents/Python_scripts/Run_isotopes_DEW/Fractionations_factors_CH4_new.csv')
+    Factors = pd.read_csv(path_EQ6 + '/Fractionations_factors_CH4_new.csv')
 
     # Reads the aqueous species database
     MolalitiesAqueous = pd.read_csv(
