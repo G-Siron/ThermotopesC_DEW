@@ -242,7 +242,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
 
         # Look if the csv files are already present in the folder
         if os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_modes.csv') == True:
-            print('It did not tried to read stuff')
             # Read the csv files that have already been saved
             self.minerals_to_show = pd.read_csv(
                 self.path_folder_EQ6_outputs + '/Mineral_modes.csv')
@@ -383,12 +382,34 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             # Fill the empty cells of the dataframes
             self.minerals_to_show = self.minerals_to_show.fillna(0)
             self.minerals_to_show['logzi'] = self.fO2_to_show['logzi']
-            self.Mode_minerals = self.Mode_minerals.drop(['log zi prod.', 'log zi reac.'], axis=1)
+            # self.Mode_minerals = self.Mode_minerals.drop(['log zi prod.', 'log zi reac.'], axis=1)
             try:
                 self.solid_solutions_to_show = self.solid_solutions_to_show.fillna(0)
             except:
                 pass
             self.species_concs_to_show = self.species_concs_to_show.fillna(-5)
+
+            # Checks if the solid solution DataFrame has an entry for each run
+            # if not, creates lines for each missing run with 0 for each end-member
+            Runs_SS = list(dict.fromkeys(self.solid_solutions_to_show['Run #']))
+            if len(Runs_SS) < len(self.df):
+                MissingRuns = list(set(self.df['Run #']) - set(Runs_SS))
+                FillingData = []
+                for j in MissingRuns:
+                    FillData = [np.zeros(len(self.solid_solutions_to_show.columns)),np.zeros(len(self.solid_solutions_to_show.columns))]
+                    df2 = pd.DataFrame(data=FillData,columns=self.solid_solutions_to_show.columns)
+                    for n in range(len(self.solid_solutions_to_show.columns)):
+                        if self.solid_solutions_to_show.columns[n] == 'log zi':
+                            df2['log zi'].iloc[0] = -999
+                        elif self.solid_solutions_to_show.columns[n] == 'Run #':
+                            df2['Run #'].iloc[0] = j
+                        else:
+                            df2[self.solid_solutions_to_show.columns[n]].iloc[0] = 0
+                    FillingData.append(df2)
+                AddData = pd.concat(FillingData)
+                AddData = AddData[AddData['log zi'] == -999]
+            SolidSol = pd.concat([self.solid_solutions_to_show, AddData])
+            self.solid_solutions_to_show = SolidSol
 
             # Save the dataframes into csv files
             self.minerals_to_show.to_csv(
@@ -1234,8 +1255,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                             self.run[self.var_to_plot].iloc[self.logzi_to_plot]-self.run[self.var_to_plot].iloc[0])
                 elif self.variable == 3:
                     if self.setDiffValueParam == 0:
-                        self.val_to_plot.append(
-                            self.run[self.var_to_plot].iloc[self.logzi_to_plot])
+                        self.val_to_plot.append(float(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot]))
                     elif self.setDiffValueParam == 1:
                         self.val_to_plot.append(
                             self.run[self.var_to_plot].iloc[self.logzi_to_plot]-self.run[self.var_to_plot].iloc[0])
@@ -1292,6 +1313,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 val = self.val_to_plot.copy()
                 val.sort()
                 val=list(set(val))
+                print(val)
+                # if len(val) == 0:
+                #     min_val = val[0]
+                # else:
                 min_val = val[0] if val[0]!=0 else val[1]
 
                 self.masked_data = np.ma.masked_equal(self.val_to_plot, 0) # Mask values at 0
