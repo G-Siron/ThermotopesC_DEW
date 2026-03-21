@@ -408,8 +408,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     FillingData.append(df2)
                 AddData = pd.concat(FillingData)
                 AddData = AddData[AddData['log zi'] == -999]
-            SolidSol = pd.concat([self.solid_solutions_to_show, AddData])
-            self.solid_solutions_to_show = SolidSol
+                SolidSol = pd.concat([self.solid_solutions_to_show, AddData])
+                self.solid_solutions_to_show = SolidSol
 
             # Save the dataframes into csv files
             self.minerals_to_show.to_csv(
