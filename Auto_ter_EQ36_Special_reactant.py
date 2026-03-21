@@ -175,7 +175,6 @@ def EQ6_output_data(data):
                 volume.append(float(j.strip()[69:80]))
 
     # Reset the index to match the order of the output moles, grams, volume cc
-    print(name)
     data = data.set_index('End-member').loc[name].reset_index()
 
     # Add the columns moles, grams, volume cc to the dataframe
@@ -268,7 +267,6 @@ def ternary_Vol_tot(data, list_minerals):
         mineral = data[data['Minerals'].astype(
             str).str.contains(i, regex=False)]
         ternary_min.append(mineral['Vol%'])
-    print(ternary_min)
     tot_min = np.sum(ternary_min)
 
     add_min_name = []
@@ -418,7 +416,6 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
 
     # Compute the volume percentage for each mineral
     Data_3 = FR_calculator(Data_2, FR_ratio=F_R_ratio, mode=1)
-    # print(Data_3)
 
     # Get the total volume percent for the 3 minerals used for the ternary diagram
     tot_min, add_min = ternary_Vol_tot(Data_3, minerals)
@@ -428,6 +425,9 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
 
     # Compute the actual volume percentage for the mineral of the ternary
     Actual_prop = actual_comp_EQ6(Proportions, tot_min, add_min)
+
+    # Create DataFrame to store the moles of reactants
+    Moles_reactants = pd.DataFrame(0, index=np.arange(len(Proportions)), columns=Data_3['Minerals'])
 
     # Compute the moles from the volume percentage for each run
     iterations = range(len(Actual_prop))
@@ -442,9 +442,12 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
             Single_min.append(mineral)
             Data_final = pd.concat(Single_min)
         Data_4 = FR_calculator(Data_final, FR_ratio=F_R_ratio, mode=2)
+        for n in range(len(Moles_reactants.columns)):
+            Moles_reactants[Moles_reactants.columns[n]].iloc[i] = Data_4['Moles'].iloc[n]
         create_inputs_EQ6(Data_4)
         os.system("mv input input_" + str(i))
 
     Run_EQ6(iterations)
-    Proportions.rename(columns = {'CLINOPYROXENE(SS)':'Cpx', 'OLIVINE(SS)':'Ol', 'ORTHOPYROXENE(SS)':'Opx'}, inplace=True)
     Proportions.to_csv('EQ6_outputs/List_proportions.csv', index=False)
+    Moles_reactants['Run #'] = Proportions['Run #']
+    Moles_reactants.to_csv('EQ6_outputs/Input_moles.csv', index=False)
