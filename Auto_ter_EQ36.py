@@ -417,6 +417,9 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
     # Compute the actual volume percentage for the mineral of the ternary
     Actual_prop = actual_comp_EQ6(Proportions, tot_min, add_min)
 
+    # Create DataFrame to store the moles of reactants
+    Moles_reactants = pd.DataFrame(0, index=np.arange(len(Proportions)), columns=Data_3['Minerals'])
+
     # Compute the moles from the volume percentage for each run
     iterations = range(len(Actual_prop))
     for i in range(len(Actual_prop)):
@@ -430,8 +433,12 @@ def Run_batches(path_EQ3, path_EQ6, resolution, F_R_ratio, minerals):
             Single_min.append(mineral)
             Data_final = pd.concat(Single_min)
         Data_4 = FR_calculator(Data_final, FR_ratio=F_R_ratio, mode=2)
+        for n in range(len(Moles_reactants.columns)):
+            Moles_reactants[Moles_reactants.columns[n]].iloc[i] = Data_4['Moles'].iloc[n]
         create_inputs_EQ6(Data_4)
         os.system("mv input input_" + str(i))
 
     Run_EQ6(iterations)
     Proportions.to_csv('EQ6_outputs/List_proportions.csv', index=False)
+    Moles_reactants['Run #'] = Proportions['Run #']
+    Moles_reactants.to_csv('EQ6_outputs/Input_moles.csv', index=False)
