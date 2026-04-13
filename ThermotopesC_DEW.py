@@ -150,6 +150,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             self.variable = 6
         elif self.comboBox_type_variables_ter.itemText(type_index) == 'Solvent mass':
             self.variable = 7
+        elif self.comboBox_type_variables_ter.itemText(type_index) == 'Isotopes':
+            self.PopulateIsotopes()
+            self.variable = 8
 
     def PopulateAqueous(self):
         """ Populate the combobox with the aqueous species names for the ternary """
@@ -173,6 +176,12 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         for i in range(len(self.elements_to_show.columns)):
             self.comboBox_var_ter.addItem(
                 self.elements_to_show.columns[i])
+    
+    def PopulateIsotopes(self):
+        """ Populate the combobox with the element names for the ternary """
+        for i in range(len(self.elements_to_show.columns)):
+            self.comboBox_var_ter.addItem(
+                self.IsotopicData_to_show.columns[i])
 
     def GetVar(self, name_arg):
         # Get the logzi to plot
@@ -260,6 +269,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.path_folder_EQ6_outputs + '/fO2.csv')
             self.Mass_solvent_to_show = pd.read_csv(
                 self.path_folder_EQ6_outputs + '/Mass_Solvent.csv')
+            try:
+                self.IsotopicData_to_show = pd.read_csv(
+                    self.path_folder_EQ6_outputs + '/Isotopic_Data.csv')
+            except:
+                pass
 
         elif os.path.exists(self.path_folder_EQ6_outputs+'/Mineral_mode.csv') == False:
             # List of compositional variables
@@ -1211,6 +1225,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             # Take the data for the variable to plot as a list of values
             self.SolidS_show = self.solid_solutions_to_show.copy()
             self.SolidS_show = self.SolidS_show.fillna(0)
+            self.IsotopicData_to_show = self.IsotopicData_to_show.fillna(0)
             if self.variable == 1:
                 self.to_plot = self.species_concs_to_show[[
                     self.var_to_plot, 'Run #']]
@@ -1229,6 +1244,9 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     self.var_to_plot, 'Run #']]
             elif self.variable == 7:
                 self.to_plot = self.Mass_solvent_to_show[['mass solvent (kg)', 'Run #']]
+            elif self.variable == 8:
+                self.to_plot = self.IsotopicData_to_show[[
+                    self.var_to_plot, 'Run #']]
 
             # Create the values to plot
             # Reads the .csv file to link run numbers and actual ternary proportions
@@ -1288,6 +1306,10 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     elif self.setDiffValueParam == 1:
                         self.val_to_plot.append(
                             self.run['mass solvent (kg)'].iloc[self.logzi_to_plot]-self.run['mass solvent (kg)'].iloc[0])
+                if self.variable == 8:
+                    if self.setDiffValueParam == 0:
+                        self.val_to_plot.append(
+                            self.run[self.var_to_plot].iloc[self.logzi_to_plot])
 
             # Boundary and Gridlines
             scale = 100
@@ -1406,6 +1428,11 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                     plt.text(-20, 85, 'Mass solvent change (kg)', fontsize=fontsize)
                     self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, 'Mass solvent change (kg)' : self.val_to_plot})
                     self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/Mass_solvent_change_plot.csv', index=False)
+            elif self.variable == 8:
+                if self.setDiffValueParam == 0:
+                    plt.text(-25, 90, u'$\delta ^{13}C$ ' + self.var_to_plot + ' $(‰)$', fontsize=fontsize)
+                    self.SavePlotValues = pd.DataFrame({'Run #' : self.runs, self.var_to_plot : self.val_to_plot})
+                    self.SavePlotValues.to_csv(self.path_folder_EQ6_outputs + '/'+self.var_to_plot+'_plot.csv', index=False)
 
             # Remove default Matplotlib Axes
             tax.clear_matplotlib_ticks()
