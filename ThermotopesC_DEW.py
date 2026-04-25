@@ -1223,9 +1223,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
         if self.tabWidget.currentIndex() == 2:
 
             # Take the data for the variable to plot as a list of values
-            self.SolidS_show = self.solid_solutions_to_show.copy()
-            self.SolidS_show = self.SolidS_show.fillna(0)
-            self.IsotopicData_to_show = self.IsotopicData_to_show.fillna(0)
             if self.variable == 1:
                 self.to_plot = self.species_concs_to_show[[
                     self.var_to_plot, 'Run #']]
@@ -1233,6 +1230,8 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 self.to_plot = self.minerals_to_show[[
                     self.var_to_plot, 'Run #']]
             elif self.variable == 3:
+                self.SolidS_show = self.solid_solutions_to_show.copy()
+                self.SolidS_show = self.SolidS_show.fillna(0)
                 self.to_plot = self.SolidS_show[[
                     self.var_to_plot, 'Run #']]
             elif self.variable == 4:
@@ -1245,6 +1244,7 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
             elif self.variable == 7:
                 self.to_plot = self.Mass_solvent_to_show[['mass solvent (kg)', 'Run #']]
             elif self.variable == 8:
+                self.IsotopicData_to_show = self.IsotopicData_to_show.fillna(0)
                 self.to_plot = self.IsotopicData_to_show[[
                     self.var_to_plot, 'Run #']]
 
@@ -1335,7 +1335,6 @@ class EQ6_species_Window(QWidget, EQ6_species_list.Ui_Form):
                 val = self.val_to_plot.copy()
                 val.sort()
                 val=list(set(val))
-                print(val)
                 # if len(val) == 0:
                 #     min_val = val[0]
                 # else:
@@ -1638,9 +1637,9 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         self.pushButton_Isotopic_folder_EQ6.clicked.connect(self.folder_browse_Iso_EQ6)
         self.comboBox_nb_minerals.activated.connect(self.DefineNumberMinerals)
         self.lineEdit_d13C_fluid.editingFinished.connect(self.DefineIsoFluid)
-        self.lineEdit_name_min1.editingFinished.connect(self.DefineNameMineral1)
+        self.comboBox_nb_min1.activated.connect(self.DefineNameMineral1)
         self.lineEdit_d13C_min1.editingFinished.connect(self.DefineIsoMineral1)
-        self.lineEdit_name_min2.editingFinished.connect(self.DefineNameMineral2)
+        self.comboBox_nb_min2.activated.connect(self.DefineNameMineral2)
         self.lineEdit_d13C_min2.editingFinished.connect(self.DefineIsoMineral2)
         self.lineEdit_temperature.editingFinished.connect(self.DefineTemperature)
         self.pushButton_Isotopic_run.clicked.connect(self.Run_Iso)
@@ -1777,12 +1776,16 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
     def DefineNumberMinerals(self, min_index):
         """ Get from the user the number of C reactants minerals in the protolith """
         if self.comboBox_nb_minerals.itemText(min_index) == '1 mineral':
-            self.lineEdit_name_min2.setEnabled(False)
-            self.lineEdit_name_min2.setEnabled(False)
+            self.comboBox_nb_min2.setEnabled(False)
+            self.lineEdit_d13C_min2.setEnabled(False)
+            self.label_name_min2.setEnabled(False)
+            self.label_d13C_min2.setEnabled(False)
             self.setNumberMineralIso = 1
-        elif self.comboBox_nb_minerals.itemText(min_index) == '2 minerals ':
-            self.lineEdit_name_min2.setEnabled(True)
-            self.lineEdit_name_min2.setEnabled(True)
+        elif self.comboBox_nb_minerals.itemText(min_index) == '2 minerals':
+            self.comboBox_nb_min2.setEnabled(True)
+            self.lineEdit_d13C_min2.setEnabled(True)
+            self.label_name_min2.setEnabled(True)
+            self.label_d13C_min2.setEnabled(True)
             self.setNumberMineralIso = 2
 
     def DefineIsoFluid(self):
@@ -1791,7 +1794,16 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
     def DefineNameMineral1(self):
         """ Get from the user the name of mineral 1 """
-        self.Min1NameIso = self.lineEdit_name_min1.text()
+        if self.comboBox_nb_min1.itemText(min_index) == 'Calcite(SS)':
+            self.Min1NameIso = 'CALCITE(SS)'
+        elif self.comboBox_nb_min1.itemText(min_index) == 'Dolomite':
+            self.Min1NameIso = 'DOLOMITE'
+        elif self.comboBox_nb_min1.itemText(min_index) == 'Graphite':
+            self.Min1NameIso = 'GRAPHITE'
+        elif self.comboBox_nb_min1.itemText(min_index) == 'Diamond':
+            self.Min1NameIso = 'DIAMOND'
+        elif self.comboBox_nb_min1.itemText(min_index) == 'Aragonite':
+            self.Min1NameIso = 'ARAGONITE'
 
     def DefineIsoMineral1(self):
         """ Get from the user the d13C signature of mineral 1 """
@@ -1799,7 +1811,16 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
     def DefineNameMineral2(self):
         """ Get from the user the name of mineral 2 """
-        self.Min2NameIso = self.lineEdit_name_min2.text()
+        if self.comboBox_nb_min2.itemText(min_index) == 'Calcite(SS)':
+            self.Min2NameIso = 'CALCITE(SS)'
+        elif self.comboBox_nb_min2.itemText(min_index) == 'Dolomite':
+            self.Min2NameIso = 'DOLOMITE'
+        elif self.comboBox_nb_min2.itemText(min_index) == 'Graphite':
+            self.Min2NameIso = 'GRAPHITE'
+        elif self.comboBox_nb_min2.itemText(min_index) == 'Diamond':
+            self.Min2NameIso = 'DIAMOND'
+        elif self.comboBox_nb_min2.itemText(min_index) == 'Aragonite':
+            self.Min2NameIso = 'ARAGONITE'
 
     def DefineIsoMineral2(self):
         """ Get from the user the d13C signature of mineral 2 """
