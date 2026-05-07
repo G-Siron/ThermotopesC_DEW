@@ -1,0 +1,6 @@
+Species,Frac. Factor,Ap,A,B,C
+CALCITE(SS),Calcite-CO2,0,3.73,-9.81,3.72
+GRAPHITE,Graphite-CO2,0,3.29,-16.56,5.82
+DIAMOND,Diamond-CO2,0,3.49,-14.254,4.235
+DOLOMITE(SS),Dolomite-CO2,0,2.5,-4.92,-0.27
+ARAGONITE,Calcite-CO2,0,3.73,-9.81,3.72
