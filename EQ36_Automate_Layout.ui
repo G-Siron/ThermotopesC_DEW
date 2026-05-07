@@ -437,6 +437,11 @@
           </property>
           <item>
            <property name="text">
+            <string>0 mineral</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
             <string>1 mineral</string>
            </property>
           </item>
@@ -447,6 +452,9 @@
           </item>
          </widget>
          <widget class="QLabel" name="label_name_min1">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="geometry">
            <rect>
             <x>10</x>
@@ -462,7 +470,7 @@
          <widget class="QLineEdit" name="lineEdit_temperature">
           <property name="geometry">
            <rect>
-            <x>130</x>
+            <x>140</x>
             <y>300</y>
             <width>91</width>
             <height>21</height>
@@ -564,6 +572,9 @@
           </property>
          </widget>
          <widget class="QLabel" name="label_d13C_min1">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="geometry">
            <rect>
             <x>10</x>
@@ -577,6 +588,9 @@
           </property>
          </widget>
          <widget class="QLineEdit" name="lineEdit_d13C_min1">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="geometry">
            <rect>
             <x>120</x>
@@ -604,7 +618,7 @@
            <rect>
             <x>10</x>
             <y>300</y>
-            <width>101</width>
+            <width>111</width>
             <height>16</height>
            </rect>
           </property>
@@ -613,6 +627,9 @@
           </property>
          </widget>
          <widget class="QComboBox" name="comboBox_nb_min1">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="geometry">
            <rect>
             <x>120</x>
@@ -698,7 +715,7 @@
      <x>0</x>
      <y>0</y>
      <width>394</width>
-     <height>39</height>
+     <height>30</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuAutoEQ36">
