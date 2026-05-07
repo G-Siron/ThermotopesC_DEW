@@ -1775,13 +1775,31 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
 
     def DefineNumberMinerals(self, min_index):
         """ Get from the user the number of C reactants minerals in the protolith """
-        if self.comboBox_nb_minerals.itemText(min_index) == '1 mineral':
+        if self.comboBox_nb_minerals.itemText(min_index) == '0 mineral':
+            self.comboBox_nb_min1.setEnabled(False)
+            self.lineEdit_d13C_min1.setEnabled(False)
+            self.label_name_min1.setEnabled(False)
+            self.label_d13C_min1.setEnabled(False)
+            self.comboBox_nb_min2.setEnabled(False)
+            self.lineEdit_d13C_min2.setEnabled(False)
+            self.label_name_min2.setEnabled(False)
+            self.label_d13C_min2.setEnabled(False)
+            self.setNumberMineralIso = 1
+        elif self.comboBox_nb_minerals.itemText(min_index) == '1 mineral':
+            self.comboBox_nb_min1.setEnabled(True)
+            self.lineEdit_d13C_min1.setEnabled(True)
+            self.label_name_min1.setEnabled(True)
+            self.label_d13C_min1.setEnabled(True)
             self.comboBox_nb_min2.setEnabled(False)
             self.lineEdit_d13C_min2.setEnabled(False)
             self.label_name_min2.setEnabled(False)
             self.label_d13C_min2.setEnabled(False)
             self.setNumberMineralIso = 1
         elif self.comboBox_nb_minerals.itemText(min_index) == '2 minerals':
+            self.comboBox_nb_min1.setEnabled(True)
+            self.lineEdit_d13C_min1.setEnabled(True)
+            self.label_name_min1.setEnabled(True)
+            self.label_d13C_min1.setEnabled(True)
             self.comboBox_nb_min2.setEnabled(True)
             self.lineEdit_d13C_min2.setEnabled(True)
             self.label_name_min2.setEnabled(True)
@@ -1792,7 +1810,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         """ Get from the user the d13C signature of the EQ3 fluid """
         self.FluidIsoComp = self.lineEdit_d13C_fluid.text()
 
-    def DefineNameMineral1(self):
+    def DefineNameMineral1(self, min_index):
         """ Get from the user the name of mineral 1 """
         if self.comboBox_nb_min1.itemText(min_index) == 'Calcite(SS)':
             self.Min1NameIso = 'CALCITE(SS)'
@@ -1809,7 +1827,7 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
         """ Get from the user the d13C signature of mineral 1 """
         self.Min1IsoComp = self.lineEdit_d13C_min1.text()
 
-    def DefineNameMineral2(self):
+    def DefineNameMineral2(self, min_index):
         """ Get from the user the name of mineral 2 """
         if self.comboBox_nb_min2.itemText(min_index) == 'Calcite(SS)':
             self.Min2NameIso = 'CALCITE(SS)'
@@ -1839,16 +1857,24 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             if self.setNumberMineralIso == 0:
                 Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
             elif self.setNumberMineralIso == 1:
-                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp,self.Min1IsoComp], self.TempIso)
+                # Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp,self.Min1IsoComp], self.TempIso)
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, 
+                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp)], self.TempIso)
             elif self.setNumberMineralIso == 2:
-                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
+                # Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
+                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, 
+                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp),(self.Min2NameIso,self.Min2IsoComp)], self.TempIso)
         elif 'CO2(AQ)' in SpeciesAq.columns:
             if self.setNumberMineralIso == 0:
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
             elif self.setNumberMineralIso == 1:
-                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp], self.TempIso)
+                # Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp], self.TempIso)
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, 
+                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp)], self.TempIso)
             elif self.setNumberMineralIso == 2:
-                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
+                # Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, 
+                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp),(self.Min2NameIso,self.Min2IsoComp)], self.TempIso)
 
 
     def EQ6_species(self):
