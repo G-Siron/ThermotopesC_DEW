@@ -1859,11 +1859,11 @@ class Auto_EQ36_App(QMainWindow, EQ36_Automate_Layout.Ui_MainWindow):
             elif self.setNumberMineralIso == 1:
                 # Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp,self.Min1IsoComp], self.TempIso)
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, 
-                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp)], self.TempIso)
+                [float(self.FluidIsoComp),(self.Min1NameIso,float(self.Min1IsoComp))], float(self.TempIso))
             elif self.setNumberMineralIso == 2:
                 # Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp, self.Min1IsoComp, self.Min2IsoComp], self.TempIso)
-                Auto_iso_EQ36_CH4.computeisotopic(self.path_folder_Isotopic_EQ6, 
-                [self.FluidIsoComp,(self.Min1NameIso,self.Min1IsoComp),(self.Min2NameIso,self.Min2IsoComp)], self.TempIso)
+                Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, 
+                [float(self.FluidIsoComp),(self.Min1NameIso,float(self.Min1IsoComp)),(self.Min2NameIso,float(self.Min2IsoComp))], float(self.TempIso))
         elif 'CO2(AQ)' in SpeciesAq.columns:
             if self.setNumberMineralIso == 0:
                 Auto_iso_EQ36_CO2.computeisotopic(self.path_folder_Isotopic_EQ6, [self.FluidIsoComp], self.TempIso)
