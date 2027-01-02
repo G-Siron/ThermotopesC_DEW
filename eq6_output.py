@@ -630,8 +630,11 @@ class eq6output:
                                 name.append(
                                     Summary_product[j+k].strip()[0:25].strip(' '))
                                 if '-1' in Summary_product[j+k].strip()[69:80]:
-                                    print('low volume')
-                                    volume.append(1e-100)
+                                    if 'E-1' in Summary_product[j+k].strip()[69:80]:
+                                        volume.append(
+                                            float(Summary_product[j+k].strip()[69:80]))
+                                    else:
+                                        volume.append(1e-100)
                                 else:
                                     volume.append(
                                         float(Summary_product[j+k].strip()[69:80]))
